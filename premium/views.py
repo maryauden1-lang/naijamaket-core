@@ -86,6 +86,7 @@ def subscribe_with_wallet_view(request, plan_id):
 
         WalletTransaction.objects.create(
             wallet=wallet,
+            user=request.user,
             reference=f"PRO-{uuid.uuid4().hex[:12].upper()}",
             tx_type="DEBIT",
             amount=plan.price_ngn,
