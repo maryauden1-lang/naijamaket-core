@@ -1,0 +1,23 @@
+from django.contrib import admin
+from .models import ProPlan, UserProMembership, AIUsageLog
+
+
+@admin.register(ProPlan)
+class ProPlanAdmin(admin.ModelAdmin):
+    list_display = ("name", "price_ngn", "duration_days", "monthly_ai_credits", "is_active")
+    list_filter = ("is_active",)
+    prepopulated_fields = {"slug": ("name",)}
+
+
+@admin.register(UserProMembership)
+class UserProMembershipAdmin(admin.ModelAdmin):
+    list_display = ("user", "plan", "credits_remaining", "starts_at", "expires_at", "is_pro_active")
+    search_fields = ("user__username", "user__email")
+    list_filter = ("plan",)
+
+
+@admin.register(AIUsageLog)
+class AIUsageLogAdmin(admin.ModelAdmin):
+    list_display = ("user", "tool", "credits_used", "used_fallback", "created_at")
+    list_filter = ("tool", "used_fallback", "created_at")
+    search_fields = ("user__username", "prompt_text")

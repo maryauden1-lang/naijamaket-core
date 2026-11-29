@@ -30,6 +30,9 @@ urlpatterns = [
     # Google OAuth / Django-Allauth authentication endpoints
     path('accounts/', include('allauth.urls')),
 
+    # NaijaSale Pro Studio & AI Marketplace Hub
+    path('pro/', include('premium.urls', namespace='premium')),
+
     # Marketplace core application
     path('', include('marketplace.urls', namespace='marketplace')),
 ]

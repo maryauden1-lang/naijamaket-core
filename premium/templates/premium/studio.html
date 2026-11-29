@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NaijaSale Pro Studio — AI Tools & Smart Marketplace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+    .emerald-gradient {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .mic-recording {
+      animation: pulse-ring 1.4s infinite;
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="/" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl emerald-gradient flex items-center justify-center text-white font-extrabold shadow-sm">
+            N
+          </div>
+          <div>
+            <span class="font-extrabold text-lg tracking-tight text-slate-900">
+              {{ site_settings.site_name|default:"NaijaSale" }}
+            </span>
+            <span class="ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300/60">
+              <i data-lucide="sparkles" class="w-3 h-3 text-amber-600"></i> Pro Studio
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- Live AI Credits Pill -->
+        <div class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
+          <span>AI Credits:</span>
+          <span id="headerCreditsCount" class="font-extrabold text-slate-900">
+            {% if request.user.is_staff or request.user.is_superuser %}Unlimited (Staff){% else %}{{ membership.credits_remaining }}{% endif %}
+          </span>
+        </div>
+
+        <a href="/" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Back to Market</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
+  {% if messages %}
+  <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4 space-y-2">
+    {% for message in messages %}
+      <div class="p-4 rounded-2xl text-sm font-medium flex items-center justify-between shadow-sm border
+        {% if message.tags == 'error' %}bg-red-50 text-red-800 border-red-200{% else %}bg-emerald-50 text-emerald-800 border-emerald-200{% endif %}">
+        <span>{{ message }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Executive Hero & Membership Status Strip -->
+    <section class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <div class="space-y-2 max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Next-Generation Nigerian Marketplace Intelligence</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Sell Faster &amp; Shop Smarter with <span class="text-amber-600">NaijaSale Pro</span>
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          Turn rough item notes into high-converting adverts in seconds, or speak and ask our AI Shopping Assistant to compare live deals across Nigeria within your exact budget.
+        </p>
+      </div>
+
+      <!-- Membership Card -->
+      <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 min-w-[290px] space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Membership Status</span>
+          {% if membership.is_pro_active or request.user.is_staff or request.user.is_superuser %}
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Active Pro
+            </span>
+          {% else %}
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+              Free Tier
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="flex items-baseline justify-between border-b border-slate-200 pb-3">
+          <div>
+            <p class="text-xs text-slate-500">Wallet Balance</p>
+            <p class="text-lg font-extrabold text-slate-900">₦{{ wallet.balance|floatformat:0 }}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-500">Remaining Credits</p>
+            <p class="text-lg font-extrabold text-amber-600">
+              {% if request.user.is_staff or request.user.is_superuser %}∞{% else %}{{ membership.credits_remaining }}{% endif %}
+            </p>
+          </div>
+        </div>
+
+        {% if membership.is_pro_active and membership.expires_at %}
+          <p class="text-xs text-slate-500">
+            Valid until <strong class="text-slate-700">{{ membership.expires_at|date:"M d, Y" }}</strong>
+          </p>
+        {% endif %}
+
+        {% for plan in plans %}
+        <form method="post" action="{% url 'premium:subscribe_wallet' plan.id %}">
+          {% csrf_token %}
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl gold-gradient text-white font-bold text-xs sm:text-sm shadow-sm hover:opacity-95 transition flex items-center justify-center gap-2">
+            <i data-lucide="crown" class="w-4 h-4"></i>
+            <span>{% if membership.is_pro_active %}Extend Pro (+{{ plan.monthly_ai_credits }} Credits){% else %}Activate {{ plan.name }}{% endif %} — ₦{{ plan.price_ngn|floatformat:0 }}</span>
+          </button>
+        </form>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Main Two-Column AI Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- LEFT COLUMN: AI ADVERT WRITER (FOR SELLERS) -->
+      <section class="lg:col-span-6 bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+              <i data-lucide="wand-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-extrabold text-lg text-slate-900">AI Advert Writer</h2>
+              <p class="text-xs text-slate-500">Turn rough notes into a buyer-magnet product listing</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">1 Credit / Run</span>
+        </div>
+
+        <div class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">What are you selling? (Rough Notes)</label>
+            <textarea id="adNotesInput" rows="3" placeholder="e.g. Used Samsung S23 Ultra 256GB, clean no crack, strong battery, comes with original charger in Ikeja"
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-amber-500 focus:outline-none transition"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
+              <select id="adCategoryInput" class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-xs font-medium text-slate-800 focus:bg-white focus:border-amber-500 focus:outline-none">
+                <option value="">Auto-detect</option>
+                {% for cat in categories %}
+                  <option value="{{ cat.name }}">{{ cat.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Condition</label>
+              <select id="adConditionInput" class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-xs font-medium text-slate-800 focus:bg-white focus:border-amber-500 focus:outline-none">
+                <option value="Foreign Used (Tokunbo)">Foreign Used (Tokunbo)</option>
+                <option value="Nigerian Used">Nigerian Used</option>
+                <option value="Brand New">Brand New</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Asking Price (₦)</label>
+              <input id="adPriceInput" type="text" placeholder="e.g. 650,000"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-xs font-medium text-slate-800 focus:bg-white focus:border-amber-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <button id="generateAdBtn" type="button"
+            class="w-full py-3 px-5 rounded-2xl emerald-gradient text-white font-bold text-sm shadow-sm hover:opacity-95 transition flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Generate Professional Advert</span>
+          </button>
+
+          <!-- Error Box -->
+          <div id="adWriterError" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700"></div>
+
+          <!-- Generated Output Card -->
+          <div id="adWriterResult" class="hidden pt-2 space-y-4 border-t border-slate-100">
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Generated Headline</span>
+                <button type="button" onclick="copyText('generatedTitleOut', this)" class="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Title
+                </button>
+              </div>
+              <p id="generatedTitleOut" class="text-sm font-extrabold text-slate-900"></p>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Polished Description</span>
+                <button type="button" onclick="copyText('generatedDescOut', this)" class="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Description
+                </button>
+              </div>
+              <pre id="generatedDescOut" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-700 leading-relaxed"></pre>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="generatedKeywordsOut" class="flex flex-wrap gap-1.5"></div>
+              <a href="/post-ad/" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+                <span>Post This Ad Now</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: AI SHOPPING ASSISTANT & VOICE SEARCH (FOR BUYERS) -->
+      <section class="lg:col-span-6 bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+              <i data-lucide="bot" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-extrabold text-lg text-slate-900">AI Shopping Assistant &amp; Voice Search</h2>
+              <p class="text-xs text-slate-500">Speak or type your budget, item &amp; location to compare deals</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">1 Credit / Query</span>
+        </div>
+
+        <div class="p-6 space-y-4">
+          <!-- Natural Language + Voice Input Bar -->
+          <div class="relative flex items-center gap-2">
+            <input id="assistantQueryInput" type="text"
+              placeholder="e.g. Fairly used iPhone under 400k in Lagos"
+              class="flex-1 rounded-2xl border border-slate-200 bg-slate-50/60 pl-4 pr-12 py-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-emerald-600 focus:outline-none transition" />
+
+            <!-- Browser Speech-to-Text Mic Button -->
+            <button id="voiceMicBtn" type="button" title="Search with your voice"
+              class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shrink-0">
+              <i data-lucide="mic" class="w-5 h-5"></i>
+            </button>
+
+            <button id="askAssistantBtn" type="button"
+              class="px-5 h-11 rounded-2xl emerald-gradient text-white font-bold text-sm shadow-sm hover:opacity-95 transition flex items-center gap-1.5 shrink-0">
+              <i data-lucide="search" class="w-4 h-4"></i>
+              <span>Find</span>
+            </button>
+          </div>
+
+          <!-- Quick Smart Prompts -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setQuickQuery('Fairly used iPhone under 400k in Lagos')"
+              class="text-xs px-3 py-1.5 rounded-full bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-600 font-medium transition">
+              "iPhone under 400k in Lagos"
+            </button>
+            <button type="button" onclick="setQuickQuery('Clean laptop under 250k in Ikeja')"
+              class="text-xs px-3 py-1.5 rounded-full bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-600 font-medium transition">
+              "Laptop under 250k in Ikeja"
+            </button>
+            <button type="button" onclick="setQuickQuery('Power bank under 30k')"
+              class="text-xs px-3 py-1.5 rounded-full bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-600 font-medium transition">
+              "Power bank under 30k"
+            </button>
+          </div>
+
+          <p id="voiceStatusText" class="hidden text-xs font-semibold text-red-600 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+            Listening... speak clearly now (e.g. "Samsung phone under 300k in Lagos")
+          </p>
+
+          <!-- Error Box -->
+          <div id="assistantError" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700"></div>
+
+          <!-- AI Recommendation Summary & Comparison Cards -->
+          <div id="assistantResultsBox" class="hidden space-y-4 pt-2 border-t border-slate-100">
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold text-emerald-900 flex items-center gap-1">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i> AI Recommendation
+                </span>
+                <span id="detectedBudgetBadge" class="hidden px-2 py-0.5 rounded-md bg-white text-emerald-800 border border-emerald-200 text-[11px] font-bold"></span>
+                <span id="detectedLocationBadge" class="hidden px-2 py-0.5 rounded-md bg-white text-amber-800 border border-amber-200 text-[11px] font-bold"></span>
+              </div>
+              <p id="assistantSummaryText" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+
+            <div id="assistantCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Recent AI Activity Audit Strip -->
+    {% if recent_logs %}
+    <section class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6">
+      <h3 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+        <i data-lucide="history" class="w-4 h-4 text-slate-500"></i>
+        <span>Recent Pro Studio Activity</span>
+      </h3>
+      <div class="divide-y divide-slate-100">
+        {% for log in recent_logs %}
+        <div class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md font-bold {% if log.tool == 'ad_writer' %}bg-amber-50 text-amber-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">
+              {{ log.get_tool_display }}
+            </span>
+            <span class="text-slate-700 font-medium truncate max-w-md">{{ log.prompt_text }}</span>
+          </div>
+          <span class="text-slate-400">{{ log.created_at|timesince }} ago</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    function copyText(elementId, btn) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.innerHTML;
+        btn.innerHTML = 'Copied!';
+        setTimeout(() => { btn.innerHTML = original; lucide.createIcons(); }, 1600);
+      });
+    }
+
+    function setQuickQuery(text) {
+      document.getElementById('assistantQueryInput').value = text;
+      document.getElementById('askAssistantBtn').click();
+    }
+
+    // 1. AI Advert Writer Handler
+    document.getElementById('generateAdBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('generateAdBtn');
+      const errBox = document.getElementById('adWriterError');
+      const resBox = document.getElementById('adWriterResult');
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Generating Professional Advert...</span>';
+
+      try {
+        const response = await fetch("{% url 'premium:api_ad_writer' %}", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken")
+          },
+          body: JSON.stringify({
+            notes: document.getElementById('adNotesInput').value,
+            category: document.getElementById('adCategoryInput').value,
+            condition: document.getElementById('adConditionInput').value,
+            price: document.getElementById('adPriceInput').value
+          })
+        });
+        const data = await response.json();
+        if (!data.ok) {
+          errBox.textContent = data.error || "Unable to generate advert right now.";
+          errBox.classList.remove('hidden');
+        } else {
+          document.getElementById('generatedTitleOut').textContent = data.title;
+          document.getElementById('generatedDescOut').textContent = data.description;
+          const kwContainer = document.getElementById('generatedKeywordsOut');
+          kwContainer.innerHTML = (data.keywords || []).map(k =>
+            `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">#${k}</span>`
+          ).join('');
+          resBox.classList.remove('hidden');
+          if (data.credits_remaining !== 999) {
+            document.getElementById('headerCreditsCount').textContent = data.credits_remaining;
+          }
+        }
+      } catch (e) {
+        errBox.textContent = "Network error. Please check your connection and try again.";
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i><span>Generate Professional Advert</span>';
+        lucide.createIcons();
+      }
+    });
+
+    // 2. AI Shopping Assistant Handler
+    document.getElementById('askAssistantBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('askAssistantBtn');
+      const errBox = document.getElementById('assistantError');
+      const resBox = document.getElementById('assistantResultsBox');
+      const grid = document.getElementById('assistantCardsGrid');
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Searching...</span>';
+
+      try {
+        const response = await fetch("{% url 'premium:api_shopping_assistant' %}", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken")
+          },
+          body: JSON.stringify({
+            query: document.getElementById('assistantQueryInput').value
+          })
+        });
+        const data = await response.json();
+        if (!data.ok) {
+          errBox.textContent = data.error || "Unable to process search.";
+          errBox.classList.remove('hidden');
+        } else {
+          document.getElementById('assistantSummaryText').textContent = data.summary;
+
+          const budgetBadge = document.getElementById('detectedBudgetBadge');
+          if (data.budget) {
+            budgetBadge.textContent = `Max Budget: ${data.budget}`;
+            budgetBadge.classList.remove('hidden');
+          } else {
+            budgetBadge.classList.add('hidden');
+          }
+
+          const locBadge = document.getElementById('detectedLocationBadge');
+          if (data.location_hint) {
+            locBadge.textContent = `Area: ${data.location_hint}`;
+            locBadge.classList.remove('hidden');
+          } else {
+            locBadge.classList.add('hidden');
+          }
+
+          grid.innerHTML = (data.listings || []).map(item => `
+            <a href="${item.url}" class="group block rounded-2xl border border-slate-200 hover:border-emerald-500 bg-white overflow-hidden shadow-sm transition">
+              <div class="h-32 bg-slate-100 relative overflow-hidden">
+                ${item.image_url
+                  ? `<img src="${item.image_url}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
+                  : `<div class="w-full h-full flex items-center justify-center text-slate-400 text-xs font-semibold">No Photo</div>`
+                }
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-bold">
+                  ${item.condition}
+                </span>
+              </div>
+              <div class="p-3.5 space-y-1">
+                <p class="text-xs font-bold text-slate-900 line-clamp-1 group-hover:text-emerald-700">${item.title}</p>
+                <p class="text-sm font-extrabold text-emerald-700">${item.price_formatted}</p>
+                <p class="text-[11px] text-slate-500 truncate">${item.location} • ${item.seller}</p>
+              </div>
+            </a>
+          `).join('');
+
+          resBox.classList.remove('hidden');
+          if (data.credits_remaining !== 999) {
+            document.getElementById('headerCreditsCount').textContent = data.credits_remaining;
+          }
+        }
+      } catch (e) {
+        errBox.textContent = "Network error. Please try again.";
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="search" class="w-4 h-4"></i><span>Find</span>';
+        lucide.createIcons();
+      }
+    });
+
+    // 3. Browser Native Voice Search (Speech-to-Text, Zero Server Cost)
+    const micBtn = document.getElementById('voiceMicBtn');
+    const voiceStatus = document.getElementById('voiceStatusText');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-NG';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      micBtn.addEventListener('click', () => {
+        try {
+          recognition.start();
+          micBtn.classList.add('mic-recording');
+          voiceStatus.classList.remove('hidden');
+        } catch (err) {}
+      });
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('assistantQueryInput').value = transcript;
+        micBtn.classList.remove('mic-recording');
+        voiceStatus.classList.add('hidden');
+        document.getElementById('askAssistantBtn').click();
+      };
+
+      recognition.onerror = () => {
+        micBtn.classList.remove('mic-recording');
+        voiceStatus.classList.add('hidden');
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove('mic-recording');
+        voiceStatus.classList.add('hidden');
+      };
+    } else {
+      micBtn.title = "Voice search not supported in this browser";
+      micBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+  </script>
+</body>
+</html>

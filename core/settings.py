@@ -76,8 +76,9 @@ INSTALLED_APPS = [
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
 
-    # Local application
+    # Local applications
     'marketplace.apps.MarketplaceConfig',
+    'premium.apps.PremiumConfig',
 ]
 
 SITE_ID = 1
@@ -265,8 +266,10 @@ SESSION_COOKIE_AGE = 86400 * 30
 SESSION_SAVE_EVERY_REQUEST = False
 
 # ==============================================================================
-# MONETIZATION & PAYMENT GATEWAYS
+# MONETIZATION, AI & PAYMENT GATEWAYS
 # ==============================================================================
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+
 PAYSTACK_SECRET_KEY = os.environ.get('PAYSTACK_SECRET_KEY', 'sk_test_placeholder')
 PAYSTACK_PUBLIC_KEY = os.environ.get('PAYSTACK_PUBLIC_KEY', 'pk_test_placeholder')
 
