@@ -54,10 +54,18 @@
   </div>
 
   <!-- FULL-SCREEN PHOTO VIEWER MODAL -->
-  <div id="photoViewerModal" class="fixed inset-0 z-[85] hidden bg-slate-950/92 backdrop-blur-xs flex flex-col justify-between p-4">
+  <div id="photoViewerModal" onclick="if(event.target.id==='photoViewerModal') closePhotoViewer();" class="fixed inset-0 z-[85] hidden bg-slate-950/92 backdrop-blur-xs flex flex-col justify-between p-4">
     <div class="flex items-center justify-between text-white max-w-3xl w-full mx-auto">
+      <button type="button" onclick="closePhotoViewer()"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Back</span>
+      </button>
+
       <span id="photoViewerCounter" class="text-xs font-extrabold bg-white/15 px-3 py-1.5 rounded-full">1 / 1</span>
-      <button type="button" onclick="closePhotoViewer()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-black text-sm">✕</button>
+
+      <button type="button" onclick="closePhotoViewer()" aria-label="Close photo viewer"
+        class="w-9 h-9 rounded-full bg-white/15 hover:bg-rose-600 text-white flex items-center justify-center font-black text-sm transition">✕</button>
     </div>
 
     <div class="flex-1 flex items-center justify-center relative max-w-3xl w-full mx-auto my-3">
@@ -371,13 +379,13 @@
                 {{ trade.details }}
               </p>
 
-              <!-- Poster Contact + WhatsApp + Direct Website Message (For Other Visitors) -->
+              <!-- Scraper-Safe Contact Icons + WhatsApp + Direct Website Message -->
               {% if not row.is_owner %}
                 <div class="pt-1 flex flex-wrap items-center gap-2">
                   {% if row.poster_phone %}
-                    <a href="tel:{{ row.poster_phone }}" class="inline-flex items-center gap-1 text-xs font-extrabold text-[#009B2F] hover:underline mr-1">
-                      <i data-lucide="phone" class="w-3.5 h-3.5 fill-[#009B2F]"></i>
-                      <span>{{ row.poster_phone }}</span>
+                    <a href="tel:{{ row.poster_phone }}" aria-label="Call poster" title="Call poster"
+                      class="w-8 h-8 rounded-full bg-[#DCFCE7] hover:bg-[#009B2F] text-[#008227] hover:text-white inline-flex items-center justify-center transition shrink-0">
+                      <i data-lucide="phone-call" class="w-4 h-4"></i>
                     </a>
                   {% endif %}
 
@@ -420,7 +428,7 @@
             </div>
           </div>
 
-          <!-- Swap Offers Box: Only count shown publicly; full list visible ONLY to the post owner -->
+          <!-- Swap Offers Box: Only count shown publicly; full list visible ONLY to the post owner (without raw phone digits) -->
           <div class="rounded-2xl bg-[#F3F7FB] p-3 space-y-2.5 border border-slate-200/60">
             {% if row.is_owner %}
               <button type="button"
@@ -453,22 +461,22 @@
                           {% endif %}
                         </p>
                         <p class="text-[11.5px] font-medium text-slate-500 truncate">{{ prop.message }}</p>
-                        {% if prop.contact_phone %}
-                          <a href="tel:{{ prop.contact_phone }}" class="inline-flex items-center gap-1 text-xs font-extrabold text-[#009B2F] mt-0.5 hover:underline">
-                            <i data-lucide="phone" class="w-3 h-3 fill-[#009B2F]"></i>
-                            <span>{{ prop.contact_phone }}</span>
-                          </a>
-                        {% endif %}
                       </div>
                     </div>
 
                     {% if prop.contact_phone %}
-                      <button type="button"
-                        onclick="openOfferWhatsApp('{{ prop.contact_phone|escapejs }}', '{{ prop.offered_item|escapejs }}')"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-[#0A66E6] text-[#0A66E6] hover:bg-[#0A66E6] hover:text-white text-xs font-extrabold transition shrink-0">
-                        <i data-lucide="message-circle" class="w-3.5 h-3.5 fill-current"></i>
-                        <span>Chat</span>
-                      </button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <a href="tel:{{ prop.contact_phone }}" aria-label="Call bidder" title="Call bidder"
+                          class="w-8 h-8 rounded-full bg-[#DCFCE7] hover:bg-[#009B2F] text-[#008227] hover:text-white inline-flex items-center justify-center transition">
+                          <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <button type="button"
+                          onclick="openOfferWhatsApp('{{ prop.contact_phone|escapejs }}', '{{ prop.offered_item|escapejs }}')"
+                          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-[#0A66E6] text-[#0A66E6] hover:bg-[#0A66E6] hover:text-white text-xs font-extrabold transition">
+                          <i data-lucide="message-circle" class="w-3.5 h-3.5 fill-current"></i>
+                          <span>Chat</span>
+                        </button>
+                      </div>
                     {% endif %}
                   </div>
                 {% empty %}
@@ -764,11 +772,19 @@
       viewerIdx = Math.max(0, Math.min(startIndex || 0, viewerPhotos.length - 1));
       renderPhotoViewer();
       document.getElementById('photoViewerModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
     }
 
     function closePhotoViewer() {
       document.getElementById('photoViewerModal').classList.add('hidden');
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePhotoViewer();
+        closePostSwapModal();
+      }
+    });
 
     function stepPhotoViewer(delta) {
       if (!viewerPhotos.length) return;

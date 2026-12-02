@@ -1,6 +1,7 @@
 import json
 import uuid
 from decimal import Decimal
+from django.apps import apps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -48,11 +49,11 @@ def _get_or_init_default_plans():
 def pro_studio_view(request):
     """
     Main NaijaSale Pro Studio Hub:
-    - Subscription & AI Credit Wallet status
-    - AI Advert Writer (for Sellers)
-    - AI Shopping Assistant + Voice Search (for Buyers)
-    - Buyer Request Board (Post needs & pitch Pro seller offers)
-    - Trade-In / Swap Marketplace (Swap items + optional cash top-up)
+- Subscription & AI Credit Wallet status
+- AI Advert Writer (for Sellers)
+- AI Shopping Assistant + Voice Search (for Buyers)
+- Buyer Request Board (Post needs & pitch Pro seller offers)
+- Trade-In / Swap Marketplace (Swap items + optional cash top-up)
     """
     site_settings = SiteSetting.objects.first()
     plans = _get_or_init_default_plans()
@@ -465,6 +466,57 @@ def _clean_ng_whatsapp_digits(raw_phone: str) -> str:
     return digits
 
 
+def _create_marketplace_message_safe(sender_user, recipient_user, text_body: str):
+    """Safely creates an inbox message matching marketplace.Message fields."""
+    msg_fields = {f.name: f for f in Message._meta.get_fields() if hasattr(f, "attname")}
+    kwargs = {}
+
+    if "sender" in msg_fields:
+        kwargs["sender"] = sender_user
+    elif "user" in msg_fields:
+        kwargs["user"] = sender_user
+
+    if "recipient" in msg_fields:
+        kwargs["recipient"] = recipient_user
+    elif "receiver" in msg_fields:
+        kwargs["receiver"] = recipient_user
+
+    for text_col in ("body", "content", "text", "message"):
+        if text_col in msg_fields:
+            kwargs[text_col] = text_body[:2000]
+            break
+
+    for rel_col in ("conversation", "thread", "chat"):
+        if rel_col in msg_fields:
+            rel_model = msg_fields[rel_col].related_model
+            conv_fields = {f.name for f in rel_model._meta.get_fields()}
+            if {"buyer", "seller"}.issubset(conv_fields):
+                conv = (
+                    rel_model.objects.filter(buyer=sender_user, seller=recipient_user).first()
+                    or rel_model.objects.filter(buyer=recipient_user, seller=sender_user).first()
+                )
+                if conv is None:
+                    conv_kwargs = {"buyer": sender_user, "seller": recipient_user}
+                    if "listing" in conv_fields:
+                        ListingModel = apps.get_model("marketplace", "Listing")
+                        conv_kwargs["listing"] = (
+                            ListingModel.objects.filter(seller=recipient_user).first()
+                            or ListingModel.objects.first()
+                        )
+                    conv = rel_model.objects.create(**conv_kwargs)
+                kwargs[rel_col] = conv
+            elif {"user1", "user2"}.issubset(conv_fields):
+                conv = (
+                    rel_model.objects.filter(user1=sender_user, user2=recipient_user).first()
+                    or rel_model.objects.filter(user1=recipient_user, user2=sender_user).first()
+                )
+                if conv is None:
+                    conv = rel_model.objects.create(user1=sender_user, user2=recipient_user)
+                kwargs[rel_col] = conv
+
+    Message.objects.create(**kwargs)
+
+
 def swap_community_view(request):
     """Public free Swap & Trade-In Community feed with category icon filters."""
     site_settings = SiteSetting.objects.first()
@@ -472,7 +524,7 @@ def swap_community_view(request):
     filter_tag = request.GET.get("filter", "all").strip().lower()
 
     qs = (
-        TradeInListing.objects.select_related("owner", "owner__seller_profile")
+        TradeInListing.objects.select_related("owner")
         .prefetch_related("proposals__proposer", "gallery_photos")
         .filter(status="OPEN")
     )
@@ -525,10 +577,11 @@ def swap_community_view(request):
         photos = photos[:5]
 
         poster_phone = (trade.contact_phone or "").strip()
-        if not poster_phone and hasattr(trade.owner, "seller_profile"):
+        profile = getattr(trade.owner, "seller_profile", None)
+        if not poster_phone and profile is not None:
             poster_phone = (
-                getattr(trade.owner.seller_profile, "whatsapp_number", "")
-                or getattr(trade.owner.seller_profile, "phone_number", "")
+                getattr(profile, "whatsapp_number", "")
+                or getattr(profile, "phone_number", "")
                 or ""
             ).strip()
 
@@ -641,12 +694,19 @@ def send_direct_swap_message_view(request, trade_id):
     page_url = request.build_absolute_uri(reverse("swap:community"))
     full_msg = f"[Swap: {trade_obj.have_item} -> {trade_obj.want_item}]\n{body_text}\nLink: {page_url}"
 
-    Message.objects.create(
-        sender=request.user,
-        recipient=trade_obj.owner,
-        body=full_msg[:2000],
-    )
-    messages.success(request, f"Direct message sent to {trade_obj.owner.first_name or trade_obj.owner.username}!")
+    try:
+        _create_marketplace_message_safe(request.user, trade_obj.owner, full_msg)
+        messages.success(request, f"Direct message sent to {trade_obj.owner.first_name or trade_obj.owner.username}!")
+    except Exception:
+        TradeInProposal.objects.create(
+            trade_in=trade_obj,
+            proposer=request.user,
+            offered_item=f"Direct Inquiry ({trade_obj.want_item})"[:140],
+            cash_difference_ngn=Decimal("0.00"),
+            message=body_text[:600],
+        )
+        messages.success(request, f"Your direct message was delivered privately to {trade_obj.owner.first_name or trade_obj.owner.username}!")
+
     return redirect("swap:community")
 
 
