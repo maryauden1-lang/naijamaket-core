@@ -110,6 +110,45 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes swapOrbitSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes swap3dHueShift {
+      0%, 100% { filter: hue-rotate(0deg) saturate(1.06) brightness(1); }
+      50% { filter: hue-rotate(16deg) saturate(1.18) brightness(1.04); }
+    }
+    .swap-3d-banner {
+      background:
+        radial-gradient(circle at 92% 50%, rgba(34, 197, 94, 0.22) 0%, rgba(34, 197, 94, 0.06) 36%, transparent 62%),
+        linear-gradient(90deg, #FFFFFF 0%, #F7FDF9 55%, #E4F9EC 100%);
+      border: 1.5px solid #86EFAC;
+      box-shadow:
+        0 10px 24px -10px rgba(21, 128, 61, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .swap-3d-banner:hover {
+      border-color: #4ADE80;
+      box-shadow:
+        0 14px 28px -10px rgba(21, 128, 61, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    .swap-arrows-orbit {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: swapOrbitSpin 5.2s linear infinite, swap3dHueShift 4.6s ease-in-out infinite;
+    }
+    .swap-3d-chevron-btn {
+      background: radial-gradient(circle at 32% 28%, #4ADE80 0%, #16A34A 52%, #15803D 100%);
+      box-shadow:
+        0 6px 14px -3px rgba(21, 128, 61, 0.45),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45),
+        inset 0 -3px 5px rgba(5, 46, 22, 0.35);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .swap-arrows-orbit { animation: none; }
+    }
   </style>
 </head>
 <body class="text-slate-900 antialiased min-h-screen flex flex-col pb-24 sm:pb-0 selection:bg-purple-600 selection:text-white relative">
@@ -427,18 +466,89 @@
     </div>
   {% endif %}
 
-  <!-- FREE SWAP COMMUNITY QUICK ICON (TOP-LEFT ENTRY) -->
+  <!-- FREE SWAP COMMUNITY 3D GREEN BANNER -->
   <section aria-label="Free Swap Community" class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-3 w-full">
-    <a href="{% url 'swap:community' %}" class="inline-flex items-center gap-2.5 bg-white hover:bg-purple-50/70 border border-purple-200/90 rounded-2xl px-3.5 py-2 shadow-2xs transition group">
-      <div class="w-8 h-8 rounded-xl bg-purple-700 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-        <i data-lucide="repeat" class="w-4 h-4"></i>
-      </div>
-      <div class="leading-tight">
-        <div class="flex items-center gap-1.5">
-          <span class="text-xs font-black text-slate-900 group-hover:text-purple-700">Swap &amp; Trade</span>
-          <span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-black uppercase">Free</span>
+    <a href="{% url 'swap:community' %}"
+       class="swap-3d-banner group relative flex items-center justify-between gap-3 sm:gap-5 w-full rounded-full sm:rounded-3xl px-3 sm:px-5 py-2.5 sm:py-3 transition-all duration-200 active:scale-[0.99] overflow-hidden">
+
+      <!-- Left: Dual Phones + Smooth Rotating 3D Green Swap Arrows + Divider -->
+      <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+        <div class="relative w-16 h-12 sm:w-20 sm:h-14 flex items-center justify-center select-none">
+          <svg viewBox="0 0 96 68" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="swapPhoneBackGrad" x1="12" y1="8" x2="46" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#334155"/>
+                <stop offset="100%" stop-color="#0F172A"/>
+              </linearGradient>
+              <linearGradient id="swapPhoneFrontGrad" x1="36" y1="6" x2="72" y2="62" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#4F46E5"/>
+                <stop offset="55%" stop-color="#7C3AED"/>
+                <stop offset="100%" stop-color="#3B82F6"/>
+              </linearGradient>
+              <linearGradient id="swapArrowTopGrad" x1="20" y1="12" x2="76" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#86EFAC"/>
+                <stop offset="48%" stop-color="#22C55E"/>
+                <stop offset="100%" stop-color="#0D9488"/>
+              </linearGradient>
+              <linearGradient id="swapArrowBotGrad" x1="76" y1="56" x2="20" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#15803D"/>
+                <stop offset="52%" stop-color="#16A34A"/>
+                <stop offset="100%" stop-color="#4ADE80"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Left Angled Phone -->
+            <g transform="rotate(-14 31 35)">
+              <rect x="17" y="10" width="28" height="50" rx="5" fill="url(#swapPhoneBackGrad)" stroke="#64748B" stroke-width="1.2"/>
+              <rect x="20" y="13" width="11" height="11" rx="3" fill="#1E293B" stroke="#475569" stroke-width="0.9"/>
+              <circle cx="23.5" cy="16.5" r="2.2" fill="#0F172A" stroke="#38BDF8" stroke-width="0.8"/>
+              <circle cx="23.5" cy="20.5" r="2.2" fill="#0F172A" stroke="#38BDF8" stroke-width="0.8"/>
+              <circle cx="27.5" cy="18.5" r="2.2" fill="#0F172A" stroke="#38BDF8" stroke-width="0.8"/>
+            </g>
+
+            <!-- Right Angled Phone -->
+            <g transform="rotate(12 58 34)">
+              <rect x="44" y="9" width="28" height="50" rx="5" fill="#0F172A" stroke="#94A3B8" stroke-width="1.2"/>
+              <rect x="46.5" y="12.5" width="23" height="43" rx="3.2" fill="url(#swapPhoneFrontGrad)"/>
+              <rect x="53.5" y="13.5" width="9" height="2.6" rx="1.3" fill="#0F172A"/>
+            </g>
+
+            <!-- Facing Circular 3D Arrows (Smooth Loading Rotation + Subtle Color Shift) -->
+            <g class="swap-arrows-orbit">
+              <path d="M25 23.5C30.8 15.8 41.2 12.2 51.4 14.5C57.6 15.9 62.9 19.8 66.2 25.1L71 22.8L69.6 34.5L59.2 29.2L62.1 27.6C59.5 23.4 55.2 20.3 50.2 19.2C42.2 17.4 33.8 20.3 29.2 26.6L25 23.5Z"
+                    fill="url(#swapArrowTopGrad)" stroke="#DCFCE7" stroke-width="0.8"/>
+              <path d="M71 44.5C65.2 52.2 54.8 55.8 44.6 53.5C38.4 52.1 33.1 48.2 29.8 42.9L25 45.2L26.4 33.5L36.8 38.8L33.9 40.4C36.5 44.6 40.8 47.7 45.8 48.8C53.8 50.6 62.2 47.7 66.8 41.4L71 44.5Z"
+                    fill="url(#swapArrowBotGrad)" stroke="#BBF7D0" stroke-width="0.8"/>
+            </g>
+          </svg>
         </div>
-        <span class="text-[10px] font-semibold text-slate-500">Trade phones, gadgets &amp; cars</span>
+
+        <span class="h-10 w-px bg-slate-200 hidden xs:block sm:block"></span>
+      </div>
+
+      <!-- Center: Title + Shield FREE Pill + Subtitle -->
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-base sm:text-xl font-black tracking-tight text-slate-900 group-hover:text-emerald-800 transition-colors leading-none">
+            Swap &amp; Trade
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100/95 border border-emerald-300/80 text-emerald-800 text-[10px] sm:text-[11px] font-black uppercase tracking-wide shadow-2xs">
+            <svg class="w-3 h-3 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.1 13.5l-3.4-3.4 1.4-1.4 2 2 4.8-4.8 1.4 1.4-6.2 6.2z"/>
+            </svg>
+            <span>FREE</span>
+          </span>
+        </div>
+        <p class="text-[11px] sm:text-xs font-semibold text-slate-600 mt-1 truncate">
+          Trade phones, gadgets &amp; cars
+        </p>
+      </div>
+
+      <!-- Right: 3D Green Circular Arrow Button -->
+      <div class="swap-3d-chevron-btn w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
       </div>
     </a>
   </section>
