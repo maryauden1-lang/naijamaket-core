@@ -187,6 +187,7 @@ class TradeInListing(models.Model):
     )
     have_item = models.CharField(max_length=140, help_text="Item you currently have")
     want_item = models.CharField(max_length=140, help_text="Item you want in exchange")
+    item_image = models.ImageField(upload_to="swap_items/", blank=True, null=True)
     condition = models.CharField(max_length=60, default="Foreign Used (Tokunbo)")
     details = models.TextField(max_length=1000)
     topup_direction = models.CharField(max_length=20, choices=TOPUP_CHOICES, default="NONE")

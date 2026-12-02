@@ -243,7 +243,6 @@
               </span>
             </button>
 
-            <!-- Fixed full-width card on mobile (left-3 right-3) so it NEVER cuts off screen; clean dropdown on desktop -->
             <div id="systemNotifDropdown" class="hidden fixed left-3 right-3 top-[76px] sm:absolute sm:left-auto sm:right-0 sm:top-[calc(100%+10px)] sm:w-96 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden">
               <div class="px-4 py-3 bg-gradient-to-r from-purple-700 to-indigo-700 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2">
@@ -427,6 +426,22 @@
       {% endfor %}
     </div>
   {% endif %}
+
+  <!-- FREE SWAP COMMUNITY QUICK ICON (TOP-LEFT ENTRY) -->
+  <section aria-label="Free Swap Community" class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-3 w-full">
+    <a href="{% url 'swap:community' %}" class="inline-flex items-center gap-2.5 bg-white hover:bg-purple-50/70 border border-purple-200/90 rounded-2xl px-3.5 py-2 shadow-2xs transition group">
+      <div class="w-8 h-8 rounded-xl bg-purple-700 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+        <i data-lucide="repeat" class="w-4 h-4"></i>
+      </div>
+      <div class="leading-tight">
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs font-black text-slate-900 group-hover:text-purple-700">Swap &amp; Trade</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-black uppercase">Free</span>
+        </div>
+        <span class="text-[10px] font-semibold text-slate-500">Trade phones, gadgets &amp; cars</span>
+      </div>
+    </a>
+  </section>
 
   <!-- ADMIN RECTANGULAR PROMO BANNER SLIDER (LEFT TO RIGHT + CLICK TRACKER) -->
   {% if promo_banners %}
@@ -1312,7 +1327,6 @@
         const params = new URLSearchParams(window.location.search);
         const STATE_KEY = 'naijasale_preferred_state_v1';
 
-        // 1. Save or restore visitor's preferred Nigerian state
         if (params.has('state')) {
           const st = params.get('state').trim();
           if (st) {
@@ -1333,7 +1347,6 @@
           }
         }
 
-        // 2. Render "Continue Where You Left Off" strip if device remembers viewed ads
         const recentAds = JSON.parse(localStorage.getItem('naijasale_recent_ads_v1') || '[]');
         const section = document.getElementById('recentlyViewedSection');
         const listEl = document.getElementById('recentlyViewedList');
@@ -1357,7 +1370,6 @@
     })();
 
     {% if user.is_authenticated %}
-    // Unlock audio engine on the user's first tap/click anywhere on the page
     let globalAudioCtx = null;
     function getAudioContext() {
       if (!globalAudioCtx) {
@@ -1372,22 +1384,19 @@
     document.addEventListener('click', getAudioContext, { once: true });
     document.addEventListener('touchstart', getAudioContext, { once: true });
 
-    // Rich, loud & pleasant 4-note harmonic chime (C5 -> E5 -> G5 -> B5)
     function playGlobalChime() {
       try {
         const ctx = getAudioContext();
         if (!ctx) return;
 
         const now = ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 987.77]; // Warm major-9th ascending chime
+        const notes = [523.25, 659.25, 783.99, 987.77];
 
         notes.forEach((freq, idx) => {
           const startTime = now + idx * 0.085;
           const duration = 0.55;
 
-          // Primary warm tone
           const oscMain = ctx.createOscillator();
-          // Subtle harmonic overtone for richness & clarity on phone speakers
           const oscHarmonic = ctx.createOscillator();
           const gain = ctx.createGain();
 
@@ -1400,7 +1409,6 @@
           const harmonicGain = ctx.createGain();
           harmonicGain.gain.setValueAtTime(0.18, startTime);
 
-          // Loud, clean envelope without harsh clicking
           gain.gain.setValueAtTime(0.001, startTime);
           gain.gain.exponentialRampToValueAtTime(0.42, startTime + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
@@ -1474,7 +1482,6 @@
         if (!res.ok) return;
         const data = await res.json();
 
-        // 1. Direct Chat Messages
         const count = data.unread_count || 0;
         if (count > previousUnread) {
           playGlobalChime();
@@ -1494,7 +1501,6 @@
           mobileBadge.classList.toggle('hidden', count === 0);
         }
 
-        // 2. Official CEO / Admin Announcements Live
         const notifCount = data.notif_unread_count || 0;
         const notifBadge = document.getElementById('systemNotifBadge');
         if (notifBadge) {

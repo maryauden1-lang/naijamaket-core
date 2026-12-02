@@ -1,0 +1,11 @@
+from django.urls import path
+from . import views
+
+app_name = "swap"
+
+urlpatterns = [
+    path("", views.swap_community_view, name="community"),
+    path("post/", views.post_swap_deal_view, name="post_deal"),
+    path("<uuid:trade_id>/propose/", views.propose_swap_view, name="propose_swap"),
+    path("<uuid:trade_id>/mark-swapped/", views.mark_swap_completed_view, name="mark_swapped"),
+]

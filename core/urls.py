@@ -30,6 +30,9 @@ urlpatterns = [
     # Google OAuth / Django-Allauth authentication endpoints
     path('accounts/', include('allauth.urls')),
 
+    # Free Public Swap & Trade-In Community
+    path('swap/', include('premium.swap_urls', namespace='swap')),
+
     # NaijaSale Pro Studio & AI Marketplace Hub
     path('pro/', include('premium.urls', namespace='premium')),
 

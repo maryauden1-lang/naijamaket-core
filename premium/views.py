@@ -452,3 +452,126 @@ def mark_trade_swapped_view(request, trade_id):
     trade_obj.save(update_fields=["status"])
     messages.success(request, "Trade-In listing marked as Swapped!")
     return redirect("/pro/?tab=tradein")
+
+
+def swap_community_view(request):
+    """Public free Swap & Trade-In Community feed with instant category/swap filters."""
+    site_settings = SiteSetting.objects.first()
+    q = request.GET.get("q", "").strip().lower()
+    filter_tag = request.GET.get("filter", "all").strip().lower()
+
+    qs = (
+        TradeInListing.objects.select_related("owner")
+        .prefetch_related("proposals__proposer")
+        .filter(status="OPEN")
+    )
+
+    if filter_tag == "direct":
+        qs = qs.filter(topup_direction="NONE")
+    elif filter_tag in ("iphone", "samsung", "laptop", "car"):
+        qs = qs.filter(have_item__icontains=filter_tag) | qs.filter(want_item__icontains=filter_tag)
+
+    trades = list(qs[:40])
+    if q:
+        trades = [
+            t for t in trades
+            if q in t.have_item.lower()
+            or q in t.want_item.lower()
+            or q in t.details.lower()
+            or q in t.location_text.lower()
+        ]
+
+    context = {
+        "site_settings": site_settings,
+        "trades": trades,
+        "search_query": request.GET.get("q", "").strip(),
+        "active_filter": filter_tag,
+    }
+    return render(request, "premium/swap_community.html", context)
+
+
+@login_required
+@require_POST
+def post_swap_deal_view(request):
+    """Free swap posting from the /swap/ community page."""
+    have_item = request.POST.get("have_item", "").strip()
+    want_item = request.POST.get("want_item", "").strip()
+    condition = request.POST.get("condition", "Foreign Used (Tokunbo)").strip()
+    details = request.POST.get("details", "").strip()
+    topup_direction = request.POST.get("topup_direction", "NONE").strip()
+    location_text = request.POST.get("location_text", "").strip()
+    raw_topup = request.POST.get("topup_amount_ngn", "").replace(",", "").strip()
+    uploaded_img = request.FILES.get("item_image")
+
+    if len(have_item) < 3 or len(want_item) < 3:
+        messages.error(request, "Enter both the item you have and what you want to swap for.")
+        return redirect("swap:community")
+
+    if topup_direction not in ("NONE", "WILL_ADD", "NEED_TOPUP"):
+        topup_direction = "NONE"
+
+    topup_val = None
+    if raw_topup and topup_direction != "NONE":
+        try:
+            topup_val = Decimal(raw_topup)
+        except Exception:
+            topup_val = None
+
+    TradeInListing.objects.create(
+        owner=request.user,
+        have_item=have_item[:140],
+        want_item=want_item[:140],
+        condition=condition[:60],
+        details=(details or f"{have_item} ready for clean swap.")[:1000],
+        topup_direction=topup_direction,
+        topup_amount_ngn=topup_val,
+        location_text=location_text[:120],
+        item_image=uploaded_img,
+    )
+    messages.success(request, "Your swap deal is now live on the NaijaSale Swap Community!")
+    return redirect("swap:community")
+
+
+@login_required
+@require_POST
+def propose_swap_view(request, trade_id):
+    """Submit a swap offer on an open community trade deal."""
+    trade_obj = get_object_or_404(TradeInListing, id=trade_id, status="OPEN")
+    if trade_obj.owner == request.user:
+        messages.error(request, "You cannot propose a swap on your own deal.")
+        return redirect("swap:community")
+
+    offered_item = request.POST.get("offered_item", "").strip()
+    message_text = request.POST.get("message", "").strip()
+    contact_phone = request.POST.get("contact_phone", "").strip()
+    raw_cash = request.POST.get("cash_difference_ngn", "0").replace(",", "").strip()
+
+    if len(offered_item) < 3 or len(message_text) < 3:
+        messages.error(request, "Enter your swap item and a quick condition note.")
+        return redirect("swap:community")
+
+    try:
+        cash_diff = Decimal(raw_cash or "0")
+    except Exception:
+        cash_diff = Decimal("0.00")
+
+    TradeInProposal.objects.create(
+        trade_in=trade_obj,
+        proposer=request.user,
+        offered_item=offered_item[:140],
+        cash_difference_ngn=cash_diff,
+        message=message_text[:600],
+        contact_phone=contact_phone[:40],
+    )
+    messages.success(request, f"Swap offer sent to {trade_obj.owner.username}!")
+    return redirect("swap:community")
+
+
+@login_required
+@require_POST
+def mark_swap_completed_view(request, trade_id):
+    trade_obj = get_object_or_404(TradeInListing, id=trade_id, owner=request.user)
+    trade_obj.status = "SWAPPED"
+    trade_obj.save(update_fields=["status"])
+    messages.success(request, "Marked as Swapped.")
+    return redirect("swap:community")
