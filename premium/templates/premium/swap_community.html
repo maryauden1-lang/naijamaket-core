@@ -49,8 +49,26 @@
 <body class="min-h-screen pb-28 antialiased">
 
   <!-- TOAST FEEDBACK -->
-  <div id="swapToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[90] hidden bg-[#0B1B33] text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-xl">
+  <div id="swapToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[95] hidden bg-[#0B1B33] text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-xl">
     Copied link!
+  </div>
+
+  <!-- FULL-SCREEN PHOTO VIEWER MODAL -->
+  <div id="photoViewerModal" class="fixed inset-0 z-[85] hidden bg-slate-950/92 backdrop-blur-xs flex flex-col justify-between p-4">
+    <div class="flex items-center justify-between text-white max-w-3xl w-full mx-auto">
+      <span id="photoViewerCounter" class="text-xs font-extrabold bg-white/15 px-3 py-1.5 rounded-full">1 / 1</span>
+      <button type="button" onclick="closePhotoViewer()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-black text-sm">✕</button>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center relative max-w-3xl w-full mx-auto my-3">
+      <button type="button" onclick="stepPhotoViewer(-1)" aria-label="Previous photo"
+        class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-black text-lg shrink-0 mr-2">‹</button>
+      <img id="photoViewerImg" src="" alt="Swap item photo" class="max-h-[72vh] max-w-full rounded-2xl object-contain shadow-2xl" />
+      <button type="button" onclick="stepPhotoViewer(1)" aria-label="Next photo"
+        class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-black text-lg shrink-0 ml-2">›</button>
+    </div>
+
+    <div id="photoViewerThumbs" class="flex items-center justify-center gap-2 max-w-3xl w-full mx-auto overflow-x-auto pb-1"></div>
   </div>
 
   <!-- MAIN APP CONTAINER -->
@@ -58,9 +76,7 @@
 
     <!-- 1. TOP HEADER -->
     <header class="flex items-center justify-between gap-2 pt-0.5">
-      <!-- Brand: Swap Arrows + Divider + Swap Community -->
       <a href="{% url 'swap:community' %}" class="flex items-center gap-2.5 min-w-0">
-        <!-- Green & Blue Dual Swap Arrows Logo -->
         <svg class="w-11 h-11 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M9 21C10.4 13.5 17 8 24.8 8C29.7 8 34.1 10.2 37 13.7L40.5 10.2V20.5H30.2L33.7 17C31.7 14.5 28.4 12.8 24.8 12.8C19.5 12.8 15 16.4 13.8 21.4L9 21Z" fill="#00A634"/>
           <path d="M39 27C37.6 34.5 31 40 23.2 40C18.3 40 13.9 37.8 11 34.3L7.5 37.8V27.5H17.8L14.3 31C16.3 33.5 19.6 35.2 23.2 35.2C28.5 35.2 33 31.6 34.2 26.6L39 27Z" fill="#0A66E6"/>
@@ -75,7 +91,6 @@
         </div>
       </a>
 
-      <!-- Right Actions: FREE Pill + Bell + Blue Avatar -->
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#DCFCE7] text-[#008F2B] font-extrabold text-xs tracking-wide">
           <span class="w-4 h-4 rounded-full bg-[#009B2F] text-white flex items-center justify-center shrink-0">
@@ -84,7 +99,7 @@
           <span>FREE</span>
         </span>
 
-        <a href="{% url 'marketplace:inbox' %}" class="relative p-1.5 text-[#0B1B33] hover:text-[#009B2F] transition" title="Notifications &amp; Messages">
+        <a href="{% url 'marketplace:inbox' %}" class="relative p-1.5 text-[#0B1B33] hover:text-[#009B2F] transition" title="Messages">
           <i data-lucide="bell" class="w-6 h-6 stroke-[2]"></i>
           <span class="w-2.5 h-2.5 rounded-full bg-[#EF4444] ring-2 ring-[#F4F7FB] absolute top-1 right-1"></span>
         </a>
@@ -144,8 +159,6 @@
     <!-- 3. CATEGORY ICON TILES -->
     <section id="swapCategoriesStrip" aria-label="Swap Categories" class="space-y-2">
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
-
-        <!-- Phones -->
         <a href="?filter={% if active_filter == 'phones' %}all{% else %}phones{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
            class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'phones' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
           <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
@@ -158,7 +171,6 @@
           <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">Phones</span>
         </a>
 
-        <!-- Laptops -->
         <a href="?filter={% if active_filter == 'laptops' %}all{% else %}laptops{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
            class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'laptops' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
           <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
@@ -171,7 +183,6 @@
           <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">Laptops</span>
         </a>
 
-        <!-- Cars -->
         <a href="?filter={% if active_filter == 'cars' %}all{% else %}cars{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
            class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'cars' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
           <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
@@ -187,7 +198,6 @@
           <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">Cars</span>
         </a>
 
-        <!-- Properties -->
         <a href="?filter={% if active_filter == 'properties' %}all{% else %}properties{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
            class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'properties' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
           <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
@@ -201,7 +211,6 @@
           <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">Properties</span>
         </a>
 
-        <!-- Fashion -->
         <a href="?filter={% if active_filter == 'fashion' %}all{% else %}fashion{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
            class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'fashion' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
           <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
@@ -214,7 +223,6 @@
           <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">Fashion</span>
         </a>
 
-        <!-- Furniture -->
         <a href="?filter={% if active_filter == 'furniture' %}all{% else %}furniture{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
            class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'furniture' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
           <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
@@ -228,7 +236,6 @@
           <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">Furniture</span>
         </a>
 
-        <!-- More (Toggles Direct Swap / All Filters) -->
         <button type="button" onclick="document.getElementById('moreFiltersDrawer').classList.toggle('hidden')"
            class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'direct' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
           <div class="w-8 h-8 flex items-center justify-center gap-1.5">
@@ -238,10 +245,8 @@
           </div>
           <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">More</span>
         </button>
-
       </div>
 
-      <!-- Expandable Quick Filter Bar (When "More" is tapped) -->
       <div id="moreFiltersDrawer" class="{% if active_filter != 'direct' %}hidden{% endif %} flex items-center gap-2 flex-wrap px-1 pt-0.5">
         <a href="{% url 'swap:community' %}"
            class="px-3 py-1.5 rounded-full text-xs font-extrabold {% if active_filter == 'all' %}bg-[#009B2F] text-white{% else %}bg-white text-slate-700 border border-slate-200{% endif %}">
@@ -260,7 +265,6 @@
 
     <!-- 4. SAFE SWAP TIP BANNER -->
     <section aria-label="Safe Swap Tip" class="safe-tip-banner rounded-[22px] px-3.5 py-3 flex items-center justify-between gap-2.5 overflow-hidden">
-      <!-- Left Shield Icon -->
       <div class="shrink-0">
         <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 52 52" fill="none">
           <path d="M22 8L37 13.5V25.5C37 35 30.5 42.2 22 45C13.5 42.2 7 35 7 25.5V13.5L22 8Z" fill="#00A634"/>
@@ -271,7 +275,6 @@
         </svg>
       </div>
 
-      <!-- Center Text -->
       <div class="flex-1 min-w-0 leading-snug">
         <h2 class="text-[13px] sm:text-sm font-black italic text-[#007022] tracking-tight">Safe Swap Tip:</h2>
         <p class="text-[10.5px] sm:text-xs font-medium text-[#0F2A1A] leading-[1.35] mt-0.5">
@@ -279,7 +282,6 @@
         </p>
       </div>
 
-      <!-- Right Handshake Graphic -->
       <div class="shrink-0 hidden min-[370px]:block">
         <svg class="w-16 h-12 sm:w-20 sm:h-14" viewBox="0 0 88 64" fill="none">
           <path d="M36 7L34 14M44 5V13M52 7L54 14" stroke="#16A34A" stroke-width="2.8" stroke-linecap="round"/>
@@ -292,11 +294,11 @@
       </div>
     </section>
 
-    <!-- 5. ACTIVE FILTER PILL (IF FILTERING) -->
+    <!-- 5. ACTIVE FILTER SUMMARY -->
     {% if active_filter != 'all' or search_query %}
       <div class="flex items-center justify-between px-1">
         <p class="text-xs font-bold text-slate-600">
-          Showing <strong>{{ trades|length }}</strong> swap deal{{ trades|length|pluralize }}
+          Showing <strong>{{ enriched_trades|length }}</strong> swap deal{{ enriched_trades|length|pluralize }}
           {% if active_filter != 'all' %} in <span class="text-[#009B2F] capitalize">{{ active_filter }}</span>{% endif %}
           {% if search_query %} for "{{ search_query }}"{% endif %}
         </p>
@@ -306,30 +308,46 @@
 
     <!-- 6. SWAP LISTINGS FEED -->
     <section aria-label="Swap Listings" class="space-y-4">
-      {% for trade in trades %}
+      {% for row in enriched_trades %}
+        {% with trade=row.obj %}
         <article class="soft-card rounded-[26px] p-3.5 sm:p-4 space-y-3.5 border border-slate-100">
 
-          <!-- Top Row: Image Left + Badges & Details Right -->
+          <!-- Top Row: Clickable Image Left + Poster Details Right -->
           <div class="flex gap-3 sm:gap-4 items-start">
-            <!-- Photo Thumbnail -->
-            <div class="relative w-[112px] h-[118px] sm:w-36 sm:h-36 rounded-2xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200/70">
-              {% if trade.item_image %}
-                <img src="{{ trade.item_image.url }}" alt="{{ trade.have_item }}" class="w-full h-full object-cover" loading="lazy" />
-                <span class="absolute bottom-2 left-2 bg-slate-950/70 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-lg inline-flex items-center gap-1">
-                  <i data-lucide="camera" class="w-3 h-3"></i>
-                  <span>1/1</span>
-                </span>
+            <div class="shrink-0 space-y-1.5">
+              {% if row.photos %}
+                <button type="button"
+                  onclick='openPhotoViewer({{ forloop.counter0 }}, 0)'
+                  class="relative block w-[112px] h-[118px] sm:w-36 sm:h-36 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/70 group text-left">
+                  <img src="{{ row.photos.0 }}" alt="{{ trade.have_item }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+                  <span class="absolute bottom-2 left-2 bg-slate-950/75 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-lg inline-flex items-center gap-1">
+                    <i data-lucide="camera" class="w-3 h-3"></i>
+                    <span>1/{{ row.photo_count }}</span>
+                  </span>
+                </button>
+                <script id="swap-photos-{{ forloop.counter0 }}" type="application/json">[{% for p in row.photos %}"{{ p|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]</script>
               {% else %}
-                <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-emerald-50 to-blue-50 text-slate-400 p-2 text-center">
+                <button type="button" onclick="openPostSwapModal()"
+                  class="w-[112px] h-[118px] sm:w-36 sm:h-36 rounded-2xl flex flex-col items-center justify-center bg-gradient-to-br from-emerald-50 to-blue-50 text-slate-400 p-2 text-center border border-slate-200/70">
                   <i data-lucide="repeat" class="w-8 h-8 text-[#009B2F] mb-1"></i>
                   <span class="text-[10px] font-extrabold text-slate-500">Swap Deal</span>
+                </button>
+              {% endif %}
+
+              {% if row.photo_count > 1 %}
+                <div class="flex items-center gap-1 max-w-[112px] sm:max-w-[144px] overflow-x-auto no-scrollbar">
+                  {% for p in row.photos %}
+                    <button type="button" onclick="openPhotoViewer({{ forloop.parentloop.counter0 }}, {{ forloop.counter0 }})"
+                      class="w-7 h-7 rounded-lg overflow-hidden border border-slate-200 shrink-0">
+                      <img src="{{ p }}" alt="Photo {{ forloop.counter }}" class="w-full h-full object-cover" loading="lazy" />
+                    </button>
+                  {% endfor %}
                 </div>
               {% endif %}
             </div>
 
-            <!-- Right Details -->
+            <!-- Right Details: Original Poster Post -->
             <div class="flex-1 min-w-0 space-y-2">
-              <!-- HAS & WANTS Pills -->
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#008227] text-[11px] font-extrabold max-w-full">
                   <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="#009B2F"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg>
@@ -342,7 +360,6 @@
                 </span>
               </div>
 
-              <!-- Bold Meta Headline -->
               <h3 class="text-[14.5px] sm:text-[16px] font-extrabold text-[#0B1B33] leading-[1.3] break-words">
                 {{ trade.owner.first_name|default:trade.owner.username }}
                 &bull; {{ trade.condition }}
@@ -350,83 +367,129 @@
                 &bull; {{ trade.get_topup_direction_display }}{% if trade.topup_amount_ngn %} (₦{{ trade.topup_amount_ngn|floatformat:0|intcomma }}){% endif %}
               </h3>
 
-              <!-- Description -->
               <p class="text-xs sm:text-[13.5px] font-medium text-slate-600 leading-relaxed break-words">
                 {{ trade.details }}
               </p>
-            </div>
-          </div>
 
-          <!-- Swap Offers Box -->
-          <div class="rounded-2xl bg-[#F3F7FB] p-3 space-y-2.5 border border-slate-200/60">
-            <button type="button"
-              onclick="document.getElementById('offersBody-{{ trade.id }}').classList.toggle('hidden')"
-              class="w-full flex items-center justify-between text-left">
-              <span class="inline-flex items-center gap-2 text-[13px] font-extrabold text-[#0B1B33]">
-                <i data-lucide="repeat" class="w-4 h-4 text-[#0A66E6] stroke-[2.5]"></i>
-                <span>Swap Offers ({{ trade.proposals.count }})</span>
-              </span>
-              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
-            </button>
+              <!-- Poster Contact + WhatsApp + Direct Website Message (For Other Visitors) -->
+              {% if not row.is_owner %}
+                <div class="pt-1 flex flex-wrap items-center gap-2">
+                  {% if row.poster_phone %}
+                    <a href="tel:{{ row.poster_phone }}" class="inline-flex items-center gap-1 text-xs font-extrabold text-[#009B2F] hover:underline mr-1">
+                      <i data-lucide="phone" class="w-3.5 h-3.5 fill-[#009B2F]"></i>
+                      <span>{{ row.poster_phone }}</span>
+                    </a>
+                  {% endif %}
 
-            <div id="offersBody-{{ trade.id }}" class="space-y-2">
-              {% for prop in trade.proposals.all %}
-                <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200/70 flex items-center justify-between gap-2.5">
-                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                    <!-- Proposer Avatar -->
-                    <div class="w-11 h-11 rounded-full overflow-hidden bg-[#0A66E6] text-white font-black text-sm flex items-center justify-center shrink-0 border-2 border-slate-100">
-                      {% if prop.proposer.seller_profile.avatar %}
-                        <img src="{{ prop.proposer.seller_profile.avatar.url }}" alt="{{ prop.proposer.username }}" class="w-full h-full object-cover" />
-                      {% else %}
-                        {{ prop.proposer.first_name|default:prop.proposer.username|slice:":1"|upper }}
-                      {% endif %}
-                    </div>
+                  {% if row.wa_url %}
+                    <a href="{{ row.wa_url }}" target="_blank" rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#25D366] hover:bg-[#1EB858] text-white text-[11.5px] font-extrabold transition shrink-0">
+                      <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.26-1.64a11.9 11.9 0 0 0 5.78 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.48-8.41zm-8.47 18.33h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.71.97.99-3.62-.24-.37a9.9 9.9 0 0 1-1.52-5.32c0-5.47 4.45-9.92 9.93-9.92 2.65 0 5.14 1.03 7.01 2.91a9.86 9.86 0 0 1 2.9 7.01c0 5.47-4.45 9.92-9.92 9.92zm5.44-7.43c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
+                      <span>WhatsApp</span>
+                    </a>
+                  {% endif %}
 
-                    <div class="min-w-0 flex-1">
-                      <p class="text-[13px] font-extrabold text-[#0B1B33] truncate">
-                        {{ prop.proposer.first_name|default:prop.proposer.username }}: {{ prop.offered_item }}
-                        {% if prop.cash_difference_ngn > 0 %}
-                          <span class="text-[#009B2F]">(+₦{{ prop.cash_difference_ngn|floatformat:0|intcomma }})</span>
-                        {% endif %}
-                      </p>
-                      <p class="text-[11.5px] font-medium text-slate-500 truncate">{{ prop.message }}</p>
-                      {% if prop.contact_phone %}
-                        <a href="tel:{{ prop.contact_phone }}" class="inline-flex items-center gap-1 text-xs font-extrabold text-[#009B2F] mt-0.5 hover:underline">
-                          <i data-lucide="phone" class="w-3 h-3 fill-[#009B2F]"></i>
-                          <span>{{ prop.contact_phone }}</span>
-                        </a>
-                      {% endif %}
-                    </div>
-                  </div>
-
-                  <!-- Outlined Blue Chat Button -->
-                  {% if prop.contact_phone %}
-                    <button type="button"
-                      onclick="openWhatsAppChat('{{ prop.contact_phone|escapejs }}', '{{ prop.offered_item|escapejs }}')"
-                      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-[#0A66E6] text-[#0A66E6] hover:bg-[#0A66E6] hover:text-white text-xs font-extrabold transition shrink-0">
-                      <i data-lucide="message-circle" class="w-3.5 h-3.5 fill-current"></i>
-                      <span>Chat</span>
+                  {% if user.is_authenticated %}
+                    <button type="button" onclick="toggleDirectMsgBox('{{ trade.id }}')"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-[1.5px] border-[#0A66E6] text-[#0A66E6] hover:bg-[#0A66E6] hover:text-white text-[11.5px] font-extrabold transition shrink-0">
+                      <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                      <span>Message</span>
                     </button>
                   {% else %}
-                    <a href="{% url 'marketplace:inbox' %}"
-                      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-[#0A66E6] text-[#0A66E6] hover:bg-[#0A66E6] hover:text-white text-xs font-extrabold transition shrink-0">
-                      <i data-lucide="message-circle" class="w-3.5 h-3.5 fill-current"></i>
-                      <span>Chat</span>
+                    <a href="{% url 'marketplace:login' %}"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-[1.5px] border-[#0A66E6] text-[#0A66E6] hover:bg-[#0A66E6] hover:text-white text-[11.5px] font-extrabold transition shrink-0">
+                      <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                      <span>Message</span>
                     </a>
                   {% endif %}
                 </div>
-              {% empty %}
-                <p class="text-[11.5px] font-semibold text-slate-500 px-1">
-                  No offers yet.{% if trade.owner != request.user %} Tap <strong>Propose Swap</strong> below to make the first offer!{% endif %}
-                </p>
-              {% endfor %}
-            </div>
 
-            <!-- Inline Propose Swap Form (Hidden until tapped) -->
-            {% if user.is_authenticated and trade.owner != request.user %}
+                <!-- Direct Website Message Box -->
+                {% if user.is_authenticated %}
+                  <form id="directMsgBox-{{ trade.id }}" method="post" action="{% url 'swap:direct_message' trade.id %}"
+                    class="hidden mt-2 p-2.5 rounded-2xl bg-[#F3F7FB] border border-slate-200 space-y-2">
+                    {% csrf_token %}
+                    <input type="text" name="message_body" required value="{{ row.default_chat_text }}"
+                      class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:border-[#0A66E6] focus:outline-none" />
+                    <button type="submit" class="px-4 py-1.5 rounded-full bg-[#0A66E6] hover:bg-[#0852BA] text-white text-xs font-extrabold">
+                      Send Website Message
+                    </button>
+                  </form>
+                {% endif %}
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Swap Offers Box: Only count shown publicly; full list visible ONLY to the post owner -->
+          <div class="rounded-2xl bg-[#F3F7FB] p-3 space-y-2.5 border border-slate-200/60">
+            {% if row.is_owner %}
+              <button type="button"
+                onclick="document.getElementById('ownerOffersList-{{ trade.id }}').classList.toggle('hidden')"
+                class="w-full flex items-center justify-between text-left">
+                <span class="inline-flex items-center gap-2 text-[13px] font-extrabold text-[#0B1B33]">
+                  <i data-lucide="repeat" class="w-4 h-4 text-[#0A66E6] stroke-[2.5]"></i>
+                  <span>Swap Offers ({{ row.offer_count }})</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+              </button>
+
+              <div id="ownerOffersList-{{ trade.id }}" class="space-y-2">
+                {% for prop in trade.proposals.all %}
+                  <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200/70 flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div class="w-11 h-11 rounded-full overflow-hidden bg-[#0A66E6] text-white font-black text-sm flex items-center justify-center shrink-0 border-2 border-slate-100">
+                        {% if prop.proposer.seller_profile.avatar %}
+                          <img src="{{ prop.proposer.seller_profile.avatar.url }}" alt="{{ prop.proposer.username }}" class="w-full h-full object-cover" />
+                        {% else %}
+                          {{ prop.proposer.first_name|default:prop.proposer.username|slice:":1"|upper }}
+                        {% endif %}
+                      </div>
+
+                      <div class="min-w-0 flex-1">
+                        <p class="text-[13px] font-extrabold text-[#0B1B33] truncate">
+                          {{ prop.proposer.first_name|default:prop.proposer.username }}: {{ prop.offered_item }}
+                          {% if prop.cash_difference_ngn > 0 %}
+                            <span class="text-[#009B2F]">(+₦{{ prop.cash_difference_ngn|floatformat:0|intcomma }})</span>
+                          {% endif %}
+                        </p>
+                        <p class="text-[11.5px] font-medium text-slate-500 truncate">{{ prop.message }}</p>
+                        {% if prop.contact_phone %}
+                          <a href="tel:{{ prop.contact_phone }}" class="inline-flex items-center gap-1 text-xs font-extrabold text-[#009B2F] mt-0.5 hover:underline">
+                            <i data-lucide="phone" class="w-3 h-3 fill-[#009B2F]"></i>
+                            <span>{{ prop.contact_phone }}</span>
+                          </a>
+                        {% endif %}
+                      </div>
+                    </div>
+
+                    {% if prop.contact_phone %}
+                      <button type="button"
+                        onclick="openOfferWhatsApp('{{ prop.contact_phone|escapejs }}', '{{ prop.offered_item|escapejs }}')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-[#0A66E6] text-[#0A66E6] hover:bg-[#0A66E6] hover:text-white text-xs font-extrabold transition shrink-0">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5 fill-current"></i>
+                        <span>Chat</span>
+                      </button>
+                    {% endif %}
+                  </div>
+                {% empty %}
+                  <p class="text-[11.5px] font-semibold text-slate-500 px-1">No swap offers received yet.</p>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="flex items-center justify-between px-0.5">
+                <span class="inline-flex items-center gap-2 text-[13px] font-extrabold text-[#0B1B33]">
+                  <i data-lucide="repeat" class="w-4 h-4 text-[#0A66E6] stroke-[2.5]"></i>
+                  <span>Swap Offers ({{ row.offer_count }})</span>
+                </span>
+                <span class="text-[11px] font-semibold text-slate-500">Private to poster</span>
+              </div>
+            {% endif %}
+
+            <!-- Propose Swap Form (For non-owners) -->
+            {% if user.is_authenticated and not row.is_owner %}
               <form id="proposeForm-{{ trade.id }}" method="post" action="{% url 'swap:propose_swap' trade.id %}" class="hidden pt-2 border-t border-slate-200/80 space-y-2">
                 {% csrf_token %}
-                <p class="text-[11px] font-extrabold text-[#008227] uppercase tracking-wider">Send Your Swap Offer</p>
+                <p class="text-[11px] font-extrabold text-[#008227] uppercase tracking-wider">Send Private Swap Offer to Poster</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <input type="text" name="offered_item" required placeholder="Your item (e.g. 16 Pro 256GB)"
                     class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:border-[#009B2F] focus:outline-none" />
@@ -446,7 +509,7 @@
             {% endif %}
           </div>
 
-          <!-- Bottom Action Bar: Save | Share | Mark as Swapped / Propose Swap -->
+          <!-- Bottom Action Bar -->
           <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
             <button type="button"
               data-swap-save="{{ trade.id }}"
@@ -465,7 +528,7 @@
               <span>Share</span>
             </button>
 
-            {% if trade.owner == request.user %}
+            {% if row.is_owner %}
               <form method="post" action="{% url 'swap:mark_swapped' trade.id %}" class="shrink-0">
                 {% csrf_token %}
                 <button type="submit"
@@ -491,6 +554,7 @@
           </div>
 
         </article>
+        {% endwith %}
       {% empty %}
         <div class="soft-card rounded-[26px] p-10 text-center space-y-3">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-[#DCFCE7] text-[#009B2F] flex items-center justify-center">
@@ -507,13 +571,13 @@
 
   </div>
 
-  <!-- POST SWAP MODAL (OPENED BY CENTER GREEN + BUTTON) -->
+  <!-- POST SWAP MODAL (UP TO 5 PHOTOS) -->
   <div id="postSwapModal" class="fixed inset-0 z-[70] hidden bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base sm:text-lg font-black text-[#0B1B33]">Post a Free Swap Deal</h2>
-          <p class="text-xs text-slate-500">List what you have, what you want, and any cash top-up.</p>
+          <p class="text-xs text-slate-500">Upload up to 5 clear photos of the item you want to swap.</p>
         </div>
         <button type="button" onclick="closePostSwapModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-black text-sm">✕</button>
       </div>
@@ -544,8 +608,8 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-extrabold text-[#0B1B33] mb-1">Your Location</label>
-              <input type="text" name="location_text" placeholder="e.g. Iyana Ipaja Lagos"
+              <label class="block text-xs font-extrabold text-[#0B1B33] mb-1">WhatsApp / Phone Number</label>
+              <input type="text" name="contact_phone" placeholder="e.g. 08012345678"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FB] border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-[#009B2F] focus:outline-none" />
             </div>
           </div>
@@ -567,9 +631,18 @@
           </div>
 
           <div>
-            <label class="block text-xs font-extrabold text-[#0B1B33] mb-1">Item Photo (Optional)</label>
-            <input type="file" name="item_image" accept="image/*"
+            <label class="block text-xs font-extrabold text-[#0B1B33] mb-1">Your Location</label>
+            <input type="text" name="location_text" placeholder="e.g. Iyana ipaja Lagos"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FB] border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-[#009B2F] focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-[#0B1B33] mb-1">Photos (Up to 5 Different Photos)</label>
+            <input id="swapPhotoInput" type="file" name="item_images" accept="image/*" multiple
+              onchange="previewSwapPhotos(this)"
               class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-[#DCFCE7] file:text-[#008227]" />
+            <p id="photoLimitHint" class="text-[11px] text-slate-500 mt-1">Select up to 5 photos showing front, back, sides, and screen.</p>
+            <div id="swapPhotoPreviewRow" class="flex items-center gap-2 mt-2 flex-wrap"></div>
           </div>
 
           <div>
@@ -595,20 +668,17 @@
   <nav aria-label="Swap Bottom Navigation" class="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-[28px] bottom-nav-shadow border-t border-slate-100">
     <div class="max-w-2xl mx-auto px-4 pt-2 pb-2.5 grid grid-cols-5 items-end">
 
-      <!-- Home -->
       <a href="{% url 'marketplace:home' %}" class="flex flex-col items-center gap-1 text-[#009B2F] relative pb-1">
         <i data-lucide="home" class="w-6 h-6 fill-[#009B2F] text-[#009B2F]"></i>
         <span class="text-[11px] font-extrabold leading-none">Home</span>
         <span class="w-10 h-[3px] rounded-full bg-[#009B2F] absolute -bottom-1"></span>
       </a>
 
-      <!-- Categories -->
       <button type="button" onclick="scrollToCategories()" class="flex flex-col items-center gap-1 text-[#0B1B33] hover:text-[#009B2F] pb-1 transition">
         <i data-lucide="layout-grid" class="w-6 h-6 stroke-[2]"></i>
         <span class="text-[11px] font-bold leading-none">Categories</span>
       </button>
 
-      <!-- Center Big Green + Button -->
       <button type="button" onclick="openPostSwapModal()" class="flex flex-col items-center -mt-7 group">
         <div class="w-14 h-14 rounded-full green-btn text-white flex items-center justify-center ring-4 ring-white group-active:scale-95 transition">
           <i data-lucide="plus" class="w-8 h-8 stroke-[2.8]"></i>
@@ -616,13 +686,11 @@
         <span class="text-[11px] font-extrabold text-[#0B1B33] mt-1 leading-none">Post Ad</span>
       </button>
 
-      <!-- Messages -->
       <a href="{% url 'marketplace:inbox' %}" class="flex flex-col items-center gap-1 text-[#0B1B33] hover:text-[#009B2F] pb-1 transition">
         <i data-lucide="message-circle" class="w-6 h-6 stroke-[2]"></i>
         <span class="text-[11px] font-bold leading-none">Messages</span>
       </a>
 
-      <!-- Account -->
       <a href="{% if user.is_authenticated %}{% url 'marketplace:dashboard' %}{% else %}{% url 'marketplace:login' %}{% endif %}" class="flex flex-col items-center gap-1 text-[#0B1B33] hover:text-[#009B2F] pb-1 transition">
         <i data-lucide="settings" class="w-6 h-6 stroke-[2]"></i>
         <span class="text-[11px] font-bold leading-none">Account</span>
@@ -656,6 +724,70 @@
       if (e.target.id === 'postSwapModal') closePostSwapModal();
     });
 
+    function previewSwapPhotos(input) {
+      const row = document.getElementById('swapPhotoPreviewRow');
+      const hint = document.getElementById('photoLimitHint');
+      row.innerHTML = '';
+      const files = Array.from(input.files || []);
+      if (files.length > 5) {
+        hint.textContent = `You selected ${files.length} photos — only the first 5 will be uploaded.`;
+        hint.classList.add('text-amber-700', 'font-bold');
+      } else {
+        hint.textContent = `${files.length} of 5 photo slots selected.`;
+        hint.classList.remove('text-amber-700', 'font-bold');
+      }
+      files.slice(0, 5).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = document.createElement('img');
+          img.src = ev.target.result;
+          img.className = 'w-14 h-14 rounded-xl object-cover border border-slate-200';
+          row.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Lightbox Photo Viewer
+    let viewerPhotos = [];
+    let viewerIdx = 0;
+
+    function openPhotoViewer(postIndex, startIndex) {
+      const scriptEl = document.getElementById('swap-photos-' + postIndex);
+      if (!scriptEl) return;
+      try {
+        viewerPhotos = JSON.parse(scriptEl.textContent || '[]');
+      } catch {
+        viewerPhotos = [];
+      }
+      if (!viewerPhotos.length) return;
+      viewerIdx = Math.max(0, Math.min(startIndex || 0, viewerPhotos.length - 1));
+      renderPhotoViewer();
+      document.getElementById('photoViewerModal').classList.remove('hidden');
+    }
+
+    function closePhotoViewer() {
+      document.getElementById('photoViewerModal').classList.add('hidden');
+    }
+
+    function stepPhotoViewer(delta) {
+      if (!viewerPhotos.length) return;
+      viewerIdx = (viewerIdx + delta + viewerPhotos.length) % viewerPhotos.length;
+      renderPhotoViewer();
+    }
+
+    function renderPhotoViewer() {
+      document.getElementById('photoViewerImg').src = viewerPhotos[viewerIdx];
+      document.getElementById('photoViewerCounter').textContent = `${viewerIdx + 1} / ${viewerPhotos.length}`;
+      const thumbs = document.getElementById('photoViewerThumbs');
+      thumbs.innerHTML = viewerPhotos.map((src, i) => `
+        <button type="button" onclick="viewerIdx=${i};renderPhotoViewer();"
+          class="w-12 h-12 rounded-xl overflow-hidden border-2 shrink-0 ${i === viewerIdx ? 'border-[#16C647]' : 'border-white/25 opacity-60'}">
+          <img src="${src}" class="w-full h-full object-cover" />
+        </button>
+      `).join('');
+    }
+
     function scrollToCategories() {
       const strip = document.getElementById('swapCategoriesStrip');
       if (strip) {
@@ -674,7 +806,14 @@
       }
     }
 
-    function openWhatsAppChat(rawPhone, itemName) {
+    function toggleDirectMsgBox(tradeId) {
+      const box = document.getElementById('directMsgBox-' + tradeId);
+      if (box) {
+        box.classList.toggle('hidden');
+      }
+    }
+
+    function openOfferWhatsApp(rawPhone, itemName) {
       let digits = (rawPhone || '').replace(/\D/g, '');
       if (digits.startsWith('0') && digits.length === 11) {
         digits = '234' + digits.slice(1);
@@ -695,7 +834,6 @@
       }
     }
 
-    // Local Save Toggle
     const SAVE_KEY = 'naijasale_saved_swaps_v1';
     function getSavedSwaps() {
       try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); } catch { return []; }

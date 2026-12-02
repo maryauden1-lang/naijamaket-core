@@ -188,6 +188,7 @@ class TradeInListing(models.Model):
     have_item = models.CharField(max_length=140, help_text="Item you currently have")
     want_item = models.CharField(max_length=140, help_text="Item you want in exchange")
     item_image = models.ImageField(upload_to="swap_items/", blank=True, null=True)
+    contact_phone = models.CharField(max_length=40, blank=True)
     condition = models.CharField(max_length=60, default="Foreign Used (Tokunbo)")
     details = models.TextField(max_length=1000)
     topup_direction = models.CharField(max_length=20, choices=TOPUP_CHOICES, default="NONE")
@@ -203,6 +204,26 @@ class TradeInListing(models.Model):
 
     def __str__(self):
         return f"{self.have_item} -> {self.want_item} ({self.owner.username})"
+
+
+class TradeInPhoto(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    trade_in = models.ForeignKey(
+        TradeInListing,
+        on_delete=models.CASCADE,
+        related_name="gallery_photos",
+    )
+    image = models.ImageField(upload_to="swap_items/")
+    order = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "created_at"]
+        verbose_name = "Trade-In Photo"
+        verbose_name_plural = "Trade-In Photos"
+
+    def __str__(self):
+        return f"Photo {self.order + 1} for {self.trade_in.have_item}"
 
 
 class TradeInProposal(models.Model):
