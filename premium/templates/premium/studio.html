@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NaijaSale Pro Studio — Sell Smarter, Reach More Buyers</title>
+  <title>NaijaSale Pro Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -11,46 +11,19 @@
 
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(135deg, #f3efff 0%, #f8f7ff 45%, #f1f5f9 100%);
-      color: #1e1b4b;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
 
-    .sidebar-bg {
-      background: linear-gradient(180deg, #ffffff 0%, #f8f5ff 68%, #ebe3ff 100%);
+    .brand-gradient {
+      background: linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%);
     }
-
-    .purple-btn {
-      background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
-      box-shadow: 0 10px 22px -6px rgba(109, 40, 217, 0.45);
-    }
-    .purple-btn:hover {
-      background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%);
-    }
-
-    .hero-card-bg {
-      background: linear-gradient(125deg, #efe8ff 0%, #f7f4ff 52%, #e4d8ff 100%);
-    }
-
-    .upgrade-banner-bg {
-      background: linear-gradient(120deg, #f5f0ff 0%, #ede4ff 55%, #e2d4ff 100%);
-    }
-
-    .glass-card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 12px 32px -10px rgba(76, 29, 149, 0.08);
-    }
-
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-    .animate-float {
-      animation: floatSlow 4s ease-in-out infinite;
+    .brand-gradient:hover {
+      background: linear-gradient(135deg, #5b21b6 0%, #4338ca 100%);
     }
 
     @keyframes pulse-ring {
-      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
       70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
       100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
@@ -64,565 +37,375 @@
 <body class="min-h-screen flex antialiased">
 
   <!-- Mobile Sidebar Backdrop -->
-  <div id="mobileBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+  <div id="mobileBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/40 z-40 hidden lg:hidden"></div>
 
-  <!-- LEFT SIDEBAR NAVIGATION -->
-  <aside id="leftSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-68 sidebar-bg border-r border-purple-100 flex flex-col justify-between p-5 transition-transform duration-300 -translate-x-full lg:translate-x-0 overflow-y-auto shrink-0">
+  <!-- LEFT NAVIGATION RAIL -->
+  <aside id="leftSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between p-4 transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
     <div class="space-y-6">
-      <!-- Brand Logo -->
-      <div class="flex items-center justify-between">
-        <a href="/" class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl purple-btn flex items-center justify-center text-white relative">
-            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-            <span class="absolute -bottom-0.5 text-[10px] font-black tracking-tighter">N</span>
+      <!-- Brand -->
+      <div class="flex items-center justify-between px-1">
+        <a href="/" class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl brand-gradient flex items-center justify-center text-white font-black text-sm">
+            N
           </div>
           <div>
-            <div class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">
+            <span class="text-base font-extrabold tracking-tight text-slate-900 block leading-none">
               {{ site_settings.site_name|default:"NaijaSale" }}
-            </div>
-            <p class="text-[11px] font-semibold text-purple-700/80 mt-1">Buy &bull; Sell &bull; Connect</p>
+            </span>
+            <span class="text-[11px] font-semibold text-purple-700">Pro Studio</span>
           </div>
         </a>
-        <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-xl text-slate-500 hover:bg-purple-100">
+        <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <!-- Primary Navigation Links -->
-      <nav class="space-y-1.5">
-        <a href="{% url 'premium:studio' %}" class="flex items-center gap-3 px-4 py-3 rounded-2xl purple-btn text-white font-bold text-sm transition">
-          <i data-lucide="wand-2" class="w-4 h-4"></i>
+      <!-- Navigation -->
+      <nav class="space-y-1">
+        <a href="{% url 'premium:studio' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-purple-50 text-purple-800 font-bold text-sm">
+          <i data-lucide="sparkles" class="w-4 h-4 text-purple-600"></i>
           <span>Pro Studio</span>
         </a>
-
-        <a href="/dashboard/" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl text-slate-700 hover:bg-purple-100/70 hover:text-purple-900 font-semibold text-sm transition">
-          <i data-lucide="home" class="w-4 h-4 text-slate-500"></i>
-          <span>Dashboard</span>
+        <a href="/" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-sm transition">
+          <i data-lucide="store" class="w-4 h-4 text-slate-400"></i>
+          <span>Marketplace Home</span>
         </a>
-
-        <a href="/inbox/" class="flex items-center justify-between px-4 py-2.5 rounded-2xl text-slate-700 hover:bg-purple-100/70 hover:text-purple-900 font-semibold text-sm transition">
-          <span class="flex items-center gap-3">
-            <i data-lucide="message-square" class="w-4 h-4 text-slate-500"></i>
-            <span>Messages</span>
-          </span>
-          {% if unread_messages_count %}
-            <span class="w-5 h-5 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center">
-              {{ unread_messages_count }}
-            </span>
-          {% endif %}
+        <a href="/post-ad/" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-sm transition">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-slate-400"></i>
+          <span>Post New Ad</span>
         </a>
-
-        <a href="/wallet/" class="flex items-center justify-between px-4 py-2.5 rounded-2xl text-slate-700 hover:bg-purple-100/70 hover:text-purple-900 font-semibold text-sm transition">
+        <a href="/dashboard/" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-sm transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-400"></i>
+          <span>My Dashboard</span>
+        </a>
+        <a href="/inbox/" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-sm transition">
+          <i data-lucide="message-square" class="w-4 h-4 text-slate-400"></i>
+          <span>Messages</span>
+        </a>
+        <a href="/wallet/" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-sm transition">
           <span class="flex items-center gap-3">
-            <i data-lucide="wallet" class="w-4 h-4 text-slate-500"></i>
+            <i data-lucide="wallet" class="w-4 h-4 text-slate-400"></i>
             <span>Wallet</span>
           </span>
-          <span class="text-[11px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
-            ₦{{ wallet.balance|floatformat:0 }}
-          </span>
-        </a>
-
-        <a href="/profile/" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl text-slate-700 hover:bg-purple-100/70 hover:text-purple-900 font-semibold text-sm transition">
-          <i data-lucide="user" class="w-4 h-4 text-slate-500"></i>
-          <span>Profile</span>
-        </a>
-
-        <a href="/settings/" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl text-slate-700 hover:bg-purple-100/70 hover:text-purple-900 font-semibold text-sm transition">
-          <i data-lucide="settings" class="w-4 h-4 text-slate-500"></i>
-          <span>Settings</span>
-        </a>
-
-        <a href="/page/safety-tips/" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl text-slate-700 hover:bg-purple-100/70 hover:text-purple-900 font-semibold text-sm transition">
-          <i data-lucide="headphones" class="w-4 h-4 text-slate-500"></i>
-          <span>Help &amp; Support</span>
+          <span class="text-xs font-bold text-slate-800">₦{{ wallet.balance|floatformat:0 }}</span>
         </a>
       </nav>
     </div>
 
-    <!-- Bottom Sidebar Cards -->
-    <div class="space-y-3 pt-4">
-      <!-- Upgrade to NaijaSale Pro Card -->
-      <div class="rounded-3xl bg-white/95 border border-purple-100 p-4 text-center shadow-sm space-y-2.5">
-        <div class="w-11 h-11 mx-auto rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center">
-          <i data-lucide="crown" class="w-6 h-6 text-amber-500 fill-amber-400"></i>
+    <!-- Bottom Account Summary -->
+    <div class="pt-4 border-t border-slate-100 space-y-3">
+      <div class="flex items-center gap-2.5 px-1">
+        <div class="w-8 h-8 rounded-full brand-gradient text-white font-bold text-xs flex items-center justify-center uppercase">
+          {{ request.user.first_name|default:request.user.username|slice:":1" }}
         </div>
-        <div>
-          <h4 class="text-sm font-extrabold text-slate-900">
-            Upgrade to <span class="text-amber-600">NaijaSale</span> <span class="text-purple-700">Pro</span>
-          </h4>
-          <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">
-            {% if membership.is_pro_active or request.user.is_staff or request.user.is_superuser %}
-              Pro Active &bull; <strong class="text-purple-700">{% if request.user.is_staff or request.user.is_superuser %}Unlimited{% else %}{{ membership.credits_remaining }}{% endif %}</strong> AI credits left
-            {% else %}
-              Unlock more features and grow faster!
-            {% endif %}
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-slate-900 truncate">{{ request.user.first_name|default:request.user.username }}</p>
+          <p class="text-[11px] text-slate-500">
+            {% if membership.is_pro_active or request.user.is_staff or request.user.is_superuser %}Pro Member{% else %}Free Account{% endif %}
           </p>
         </div>
-        {% for plan in plans %}
-        <form method="post" action="{% url 'premium:subscribe_wallet' plan.id %}">
-          {% csrf_token %}
-          <button type="submit" class="w-full py-2 px-3 rounded-full purple-btn text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <span>{% if membership.is_pro_active %}Extend (₦{{ plan.price_ngn|floatformat:0 }}){% else %}Upgrade Now{% endif %}</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-          </button>
-        </form>
-        {% endfor %}
-      </div>
-
-      <!-- Need Help Support Card -->
-      <div class="rounded-3xl bg-white/90 border border-purple-100 p-4 text-center shadow-sm space-y-2">
-        <div class="w-9 h-9 mx-auto rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600">
-          <i data-lucide="headphones" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h5 class="text-xs font-extrabold text-slate-900">Need Help?</h5>
-          <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Our support team is here for you.</p>
-        </div>
-        <a href="/page/safety-tips/" class="inline-flex items-center justify-center gap-1 w-full py-1.5 px-3 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-bold transition">
-          <span>Contact Support</span>
-          <i data-lucide="arrow-right" class="w-3 h-3"></i>
-        </a>
       </div>
     </div>
   </aside>
 
-  <!-- MAIN CONTENT COLUMN -->
+  <!-- MAIN WORKSPACE -->
   <div class="flex-1 min-w-0 flex flex-col">
 
-    <!-- TOP BAR -->
-    <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-purple-100/80 px-4 sm:px-8 h-18 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 flex-1 max-w-xl">
-        <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl bg-white border border-purple-100 text-slate-700 shadow-xs">
+    <!-- COMPACT TOP BAR -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/80 px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
-
-        <!-- Top Global Search Bar -->
-        <form action="/" method="get" class="relative flex-1">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
-          <input type="text" name="q" placeholder="Search anything on NaijaSale..."
-            class="w-full pl-11 pr-4 py-2.5 rounded-full bg-white border border-purple-100 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-purple-400 shadow-2xs" />
-        </form>
+        <h1 class="text-base font-extrabold text-slate-900">Pro Studio</h1>
       </div>
 
-      <!-- Right User Status & Credits -->
-      <div class="flex items-center gap-3 sm:gap-4">
-        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-50 border border-purple-200/70 text-xs font-bold text-purple-800">
+      <!-- Compact Pro Status & Plan Button -->
+      <div class="flex items-center gap-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 border border-purple-200/80 text-xs font-bold text-purple-800">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-purple-600"></i>
-          <span>Credits:</span>
           <span id="headerCreditsCount">
-            {% if request.user.is_staff or request.user.is_superuser %}∞{% else %}{{ membership.credits_remaining }}{% endif %}
+            {% if request.user.is_staff or request.user.is_superuser %}Unlimited{% else %}{{ membership.credits_remaining }}{% endif %}
           </span>
+          <span class="hidden sm:inline">Credits</span>
         </div>
 
-        <a href="/notifications/" class="relative p-2 rounded-full bg-white border border-purple-100 text-slate-600 hover:text-purple-700 transition">
-          <i data-lucide="bell" class="w-4 h-4"></i>
-          <span class="w-2 h-2 rounded-full bg-red-500 absolute top-1.5 right-1.5"></span>
-        </a>
-
-        <div class="flex items-center gap-2.5 pl-1">
-          <div class="w-9 h-9 rounded-full purple-btn text-white font-extrabold text-xs flex items-center justify-center uppercase shadow-xs">
-            {{ request.user.first_name|default:request.user.username|slice:":1" }}
-          </div>
-          <div class="hidden md:block leading-tight">
-            <p class="text-xs font-extrabold text-slate-900">
-              {{ request.user.first_name|default:request.user.username }}
-            </p>
-            <p class="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online
-            </p>
-          </div>
-        </div>
+        <button type="button" onclick="togglePlanModal()"
+          class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold transition
+          {% if membership.is_pro_active or request.user.is_staff or request.user.is_superuser %}bg-emerald-50 text-emerald-700 border border-emerald-200{% else %}brand-gradient text-white{% endif %}">
+          <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+          <span>{% if membership.is_pro_active or request.user.is_staff or request.user.is_superuser %}Pro Active{% else %}Upgrade{% endif %}</span>
+        </button>
       </div>
     </header>
 
-    <!-- FLASH MESSAGES -->
-    {% if messages %}
-    <div class="max-w-5xl mx-auto w-full px-4 sm:px-8 pt-4 space-y-2">
-      {% for message in messages %}
-        <div class="p-3.5 rounded-2xl text-xs sm:text-sm font-semibold border shadow-xs
-          {% if message.tags == 'error' %}bg-red-50 text-red-800 border-red-200{% else %}bg-emerald-50 text-emerald-800 border-emerald-200{% endif %}">
-          {{ message }}
-        </div>
-      {% endfor %}
-    </div>
-    {% endif %}
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-3xl mx-auto w-full px-4 sm:px-6 py-5 space-y-4">
 
-    <!-- STUDIO WORKSPACE BODY -->
-    <main class="max-w-5xl mx-auto w-full px-4 sm:px-8 py-6 space-y-6">
-
-      <!-- 1. HERO BANNER CARD -->
-      <section class="hero-card-bg rounded-[28px] border border-purple-200/70 p-6 sm:p-8 relative overflow-hidden shadow-sm">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center relative z-10">
-          <div class="md:col-span-7 space-y-3.5">
-            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/90 border border-purple-200 text-xs font-bold text-purple-800 shadow-2xs">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-purple-600"></i>
-              NaijaSale Pro Studio
-            </span>
-
-            <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
-              Sell Smarter,<br />
-              <span class="text-purple-900">Reach More Buyers!</span>
-            </h1>
-
-            <p class="text-xs sm:text-sm text-slate-600 max-w-md leading-relaxed">
-              Create stunning ads with AI, get more views, and close more deals across Nigeria.
-            </p>
-
-            <div class="pt-1">
-              <a href="#createAdvertCard" class="inline-flex items-center gap-2 px-6 py-3 rounded-full purple-btn text-white text-xs sm:text-sm font-bold transition">
-                <i data-lucide="wand-2" class="w-4 h-4"></i>
-                <span>Start Creating Now</span>
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </a>
-            </div>
+      <!-- FLASH MESSAGES -->
+      {% if messages %}
+      <div class="space-y-2">
+        {% for message in messages %}
+          <div class="p-3 rounded-xl text-xs sm:text-sm font-semibold border
+            {% if message.tags == 'error' %}bg-red-50 text-red-800 border-red-200{% else %}bg-emerald-50 text-emerald-800 border-emerald-200{% endif %}">
+            {{ message }}
           </div>
+        {% endfor %}
+      </div>
+      {% endif %}
 
-          <!-- Decorative 3D-Style Marketplace Phone Graphic -->
-          <div class="md:col-span-5 flex justify-center md:justify-end">
-            <div class="relative w-56 h-44 flex items-center justify-center animate-float">
-              <!-- Floating Stats Badge -->
-              <div class="absolute -left-2 top-3 w-11 h-11 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-lg -rotate-12">
-                <i data-lucide="trending-up" class="w-5 h-5"></i>
-              </div>
-              <!-- Floating Heart Badge -->
-              <div class="absolute left-2 bottom-3 w-10 h-10 rounded-2xl bg-white text-purple-600 border border-purple-100 flex items-center justify-center shadow-md rotate-12">
-                <i data-lucide="heart" class="w-5 h-5 fill-purple-600"></i>
-              </div>
-              <!-- Stylized Phone Card -->
-              <div class="w-36 h-44 rounded-3xl bg-white border-4 border-slate-900 shadow-xl p-2.5 flex flex-col justify-between rotate-6">
-                <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto"></div>
-                <div class="flex-1 my-2 rounded-2xl bg-gradient-to-br from-purple-100 to-indigo-50 flex flex-col items-center justify-center p-2 text-center">
-                  <i data-lucide="headphones" class="w-8 h-8 text-purple-700 mb-1"></i>
-                  <span class="text-[10px] font-extrabold text-slate-800">AirPods Pro</span>
-                  <span class="text-[9px] font-bold text-emerald-600">₦185,000</span>
-                </div>
-                <div class="py-1 px-2 rounded-full purple-btn text-white text-[9px] font-extrabold text-center flex items-center justify-center gap-1">
-                  <i data-lucide="sparkles" class="w-2.5 h-2.5"></i> Top Ad
-                </div>
-              </div>
-            </div>
+      <!-- CLEAN 2-TAB TOOL SWITCHER -->
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-200/70 border border-slate-200">
+        <button id="tabBtnWriter" type="button" onclick="switchToolTab('writer')"
+          class="py-2.5 px-3 rounded-lg bg-white text-slate-900 shadow-2xs text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition">
+          <i data-lucide="wand-2" class="w-4 h-4 text-purple-600"></i>
+          <span>Write My Advert</span>
+        </button>
+
+        <button id="tabBtnSearch" type="button" onclick="switchToolTab('search')"
+          class="py-2.5 px-3 rounded-lg text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="mic" class="w-4 h-4 text-purple-600"></i>
+          <span>Smart Buyer Search</span>
+        </button>
+      </div>
+
+      <!-- =========================================================
+           PANEL 1: AI ADVERT WRITER (FOCUSED & ZERO-CLUTTER)
+           ========================================================= -->
+      <section id="panelWriter" class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">AI Advert Writer</h2>
+            <p class="text-xs text-slate-500">Type rough notes below and get a high-converting title &amp; description in seconds.</p>
           </div>
-        </div>
-      </section>
-
-      <!-- 2. CREATE YOUR ADVERT (AI ADVERT WRITER CARD) -->
-      <section id="createAdvertCard" class="glass-card rounded-[28px] border border-purple-100 p-6 sm:p-8 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl purple-btn text-white flex items-center justify-center shrink-0">
-              <i data-lucide="wand-2" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Create Your Advert</h2>
-              <p class="text-xs text-slate-500">Fill in the details below to create your advert and reach millions of buyers.</p>
-            </div>
-          </div>
-
           <button type="button" onclick="fillSampleNote()"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-bold text-purple-800 transition self-start sm:self-auto">
-            <i data-lucide="bot" class="w-4 h-4 text-purple-600"></i>
-            <span>Try Sample Prompt</span>
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+            class="text-xs font-bold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-lg transition shrink-0">
+            Sample
           </button>
         </div>
 
-        <!-- Two-Column Form + Photo Upload Preview -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Left Form Inputs -->
-          <div class="lg:col-span-7 space-y-4">
+        <div class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">What are you selling? <span class="text-red-500">*</span></label>
+            <textarea id="adNotesInput" rows="3"
+              placeholder="e.g. Foreign used Samsung S23 Ultra 256GB, clean no crack, strong battery, Ikeja"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-purple-600 focus:outline-none transition"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-extrabold text-slate-800 mb-1.5">
-                Quick Item Notes <span class="text-red-500">*</span>
-              </label>
-              <textarea id="adNotesInput" rows="2"
-                placeholder="e.g. Used Samsung S23 Ultra 256GB, clean no crack, strong battery in Ikeja"
-                class="w-full rounded-2xl border border-purple-100 bg-purple-50/30 px-4 py-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-purple-500 focus:outline-none transition"></textarea>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
+              <select id="adCategoryInput"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 focus:border-purple-600 focus:outline-none">
+                <option value="">Auto-Detect</option>
+                {% for cat in categories %}
+                  <option value="{{ cat.name }}">{{ cat.name }}</option>
+                {% endfor %}
+              </select>
             </div>
 
             <div>
-              <label class="block text-xs font-extrabold text-slate-800 mb-1.5">
-                Category <span class="text-red-500">*</span>
-              </label>
-              <div class="relative">
-                <i data-lucide="layout-grid" class="w-4 h-4 text-purple-600 absolute left-4 top-1/2 -translate-y-1/2"></i>
-                <select id="adCategoryInput"
-                  class="w-full pl-11 pr-4 py-3 rounded-2xl border border-purple-100 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:border-purple-500 focus:outline-none">
-                  <option value="">Select Category (or Auto-Detect)</option>
-                  {% for cat in categories %}
-                    <option value="{{ cat.name }}">{{ cat.name }}</option>
-                  {% endfor %}
-                </select>
-              </div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Condition</label>
+              <select id="adConditionInput"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 focus:border-purple-600 focus:outline-none">
+                <option value="Foreign Used (Tokunbo)">Foreign Used (Tokunbo)</option>
+                <option value="Nigerian Used">Nigerian Used</option>
+                <option value="Brand New">Brand New</option>
+              </select>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-extrabold text-slate-800 mb-1.5">
-                  Condition <span class="text-red-500">*</span>
-                </label>
-                <div class="relative">
-                  <i data-lucide="tag" class="w-4 h-4 text-purple-600 absolute left-4 top-1/2 -translate-y-1/2"></i>
-                  <select id="adConditionInput"
-                    class="w-full pl-11 pr-4 py-3 rounded-2xl border border-purple-100 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:border-purple-500 focus:outline-none">
-                    <option value="Foreign Used (Tokunbo)">Foreign Used (Tokunbo)</option>
-                    <option value="Nigerian Used">Nigerian Used</option>
-                    <option value="Brand New">Brand New</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-extrabold text-slate-800 mb-1.5">
-                  Asking Price (₦) <span class="text-red-500">*</span>
-                </label>
-                <div class="relative">
-                  <span class="text-sm font-extrabold text-purple-700 absolute left-4 top-1/2 -translate-y-1/2">₦</span>
-                  <input id="adPriceInput" type="text" placeholder="e.g. 650,000"
-                    class="w-full pl-10 pr-4 py-3 rounded-2xl border border-purple-100 bg-white text-xs sm:text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:border-purple-500 focus:outline-none" />
-                </div>
-              </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Price (₦)</label>
+              <input id="adPriceInput" type="text" placeholder="e.g. 650,000"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:border-purple-600 focus:outline-none" />
             </div>
           </div>
 
-          <!-- Right Photo Preview Dropzone -->
-          <div class="lg:col-span-5 flex flex-col justify-between space-y-3">
-            <label for="studioPhotoInput"
-              class="flex-1 min-h-[168px] rounded-3xl border-2 border-dashed border-purple-200 bg-purple-50/40 hover:bg-purple-50/80 transition cursor-pointer p-5 flex flex-col items-center justify-center text-center">
-              <div class="w-12 h-12 rounded-full purple-btn text-white flex items-center justify-center mb-2.5">
-                <i data-lucide="cloud-upload" class="w-6 h-6"></i>
-              </div>
-              <p class="text-sm font-extrabold text-slate-900">Upload Photos</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">Drag &amp; drop your images here or click to preview</p>
-              <span class="text-[10px] font-semibold text-purple-700 mt-1">Supports JPG, PNG, WebP (Max 5MB each)</span>
-              <input id="studioPhotoInput" type="file" accept="image/*" multiple class="hidden" onchange="previewStudioPhotos(event)" />
-            </label>
-
-            <!-- Thumbnail Strip -->
-            <div id="photoThumbStrip" class="flex items-center gap-2 overflow-x-auto pb-1">
-              <div class="w-12 h-12 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-400 shrink-0">
-                <i data-lucide="smartphone" class="w-5 h-5"></i>
-              </div>
-              <div class="w-12 h-12 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-400 shrink-0">
-                <i data-lucide="sofa" class="w-5 h-5"></i>
-              </div>
-              <div class="w-12 h-12 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-400 shrink-0">
-                <i data-lucide="watch" class="w-5 h-5"></i>
-              </div>
-              <label for="studioPhotoInput" class="px-3 h-12 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-[11px] font-bold flex items-center justify-center cursor-pointer shrink-0">
-                + Add More
-              </label>
-            </div>
-          </div>
+          <button id="generateAdBtn" type="button"
+            class="w-full py-3 px-5 rounded-xl brand-gradient text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <span>Generate Professional Advert</span>
+          </button>
         </div>
 
-        <!-- Primary Full-Width Generate CTA -->
-        <button id="generateAdBtn" type="button"
-          class="w-full py-3.5 px-6 rounded-full purple-btn text-white font-extrabold text-sm sm:text-base transition flex items-center justify-center gap-2">
-          <i data-lucide="wand-2" class="w-5 h-5"></i>
-          <span>Generate Professional Advert</span>
-          <i data-lucide="arrow-right" class="w-5 h-5"></i>
-        </button>
-
         <!-- Error Message -->
-        <div id="adWriterError" class="hidden p-4 rounded-2xl bg-red-50 border border-red-200 text-xs sm:text-sm font-semibold text-red-700"></div>
+        <div id="adWriterError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700"></div>
 
-        <!-- Generated Advert Output Panel -->
-        <div id="adWriterResult" class="hidden pt-4 border-t border-purple-100 space-y-4">
-          <div class="rounded-2xl bg-purple-50/60 border border-purple-200/80 p-4 space-y-1.5">
+        <!-- Generated Output -->
+        <div id="adWriterResult" class="hidden pt-4 border-t border-slate-100 space-y-3">
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-800">AI Generated Headline</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">1. Advert Title</span>
               <button type="button" onclick="copyText('generatedTitleOut', this)" class="text-xs font-bold text-purple-700 hover:underline flex items-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Title
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
               </button>
             </div>
-            <p id="generatedTitleOut" class="text-sm sm:text-base font-extrabold text-slate-900"></p>
+            <p id="generatedTitleOut" class="text-sm font-extrabold text-slate-900"></p>
           </div>
 
-          <div class="rounded-2xl bg-purple-50/60 border border-purple-200/80 p-4 space-y-1.5">
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-800">AI Polished Description</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">2. Advert Description</span>
               <button type="button" onclick="copyText('generatedDescOut', this)" class="text-xs font-bold text-purple-700 hover:underline flex items-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Description
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
               </button>
             </div>
             <pre id="generatedDescOut" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-700 leading-relaxed"></pre>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div id="generatedKeywordsOut" class="flex flex-wrap gap-1.5"></div>
-            <a href="/post-ad/" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full purple-btn text-white text-xs font-bold">
-              <span>Publish Advert Now</span>
-              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            <a href="/post-ad/" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl brand-gradient text-white text-xs font-bold">
+              <span>Go to Post Ad</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </a>
           </div>
         </div>
       </section>
 
-      <!-- 3. AI SHOPPING ASSISTANT & VOICE SEARCH CARD -->
-      <section class="glass-card rounded-[28px] border border-purple-100 p-6 sm:p-8 space-y-5">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-          <!-- Friendly AI Assistant Bot Graphic -->
-          <div class="md:col-span-4 flex flex-col items-center justify-center relative">
-            <span class="px-3.5 py-1 rounded-full bg-white border border-purple-200 text-xs font-extrabold text-slate-800 shadow-sm mb-2">
-              Hello! 👋
-            </span>
-            <div class="w-28 h-28 rounded-3xl bg-gradient-to-b from-purple-100 to-indigo-100 border-2 border-purple-200 flex flex-col items-center justify-center shadow-inner relative">
-              <div class="w-16 h-11 rounded-2xl bg-slate-900 flex items-center justify-center gap-2.5 shadow-md">
-                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-              </div>
-              <div class="mt-2 w-10 h-2 rounded-full bg-purple-400/60"></div>
-            </div>
-          </div>
+      <!-- =========================================================
+           PANEL 2: AI SHOPPING ASSISTANT & VOICE SEARCH
+           ========================================================= -->
+      <section id="panelSearch" class="hidden bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Smart Buyer Search</h2>
+          <p class="text-xs text-slate-500">Tap the mic or type your item, budget, and location to find matching listings.</p>
+        </div>
 
-          <!-- Assistant Input & Voice Mic -->
-          <div class="md:col-span-8 space-y-3.5">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              AI Shopping Assistant
-            </span>
+        <div class="flex items-center gap-2 p-1.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-purple-600 focus-within:bg-white transition">
+          <button id="voiceMicBtn" type="button" title="Speak your search"
+            class="w-10 h-10 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-700 flex items-center justify-center transition shrink-0">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
 
-            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">
-              Let AI Help You Shop &amp; Sell Smarter!
-            </h3>
+          <input id="assistantQueryInput" type="text"
+            placeholder="e.g. Clean iPhone under 400k in Lagos..."
+            class="flex-1 bg-transparent px-2 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none" />
 
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Ask in plain English or tap the mic to speak your budget, item, and location—our assistant searches live NaijaSale deals instantly.
-            </p>
+          <button id="askAssistantBtn" type="button"
+            class="px-4 h-10 rounded-lg brand-gradient text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0">
+            <span>Search</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
 
-            <!-- Pill Search + Mic + Send Bar -->
-            <div class="flex items-center gap-2 p-1.5 rounded-full bg-white border border-purple-200 shadow-sm">
-              <button id="voiceMicBtn" type="button" title="Search with your voice"
-                class="w-10 h-10 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-700 flex items-center justify-center transition shrink-0">
-                <i data-lucide="mic" class="w-4 h-4"></i>
-              </button>
+        <p id="voiceStatusText" class="hidden text-xs font-bold text-red-600 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+          Listening... speak clearly now
+        </p>
 
-              <input id="assistantQueryInput" type="text"
-                placeholder="e.g. Looking for a fairly used iPhone under 400k in Lagos..."
-                class="flex-1 bg-transparent px-2 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none" />
-
-              <button id="askAssistantBtn" type="button"
-                class="w-10 h-10 rounded-full purple-btn text-white flex items-center justify-center transition shrink-0">
-                <i data-lucide="send" class="w-4 h-4"></i>
-              </button>
-            </div>
-
-            <!-- Quick Example Chips -->
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="setQuickQuery('Fairly used iPhone under 400k in Lagos')"
-                class="text-[11px] font-semibold px-3 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-800 transition">
-                iPhone under ₦400k in Lagos
-              </button>
-              <button type="button" onclick="setQuickQuery('Clean laptop under 250k in Ikeja')"
-                class="text-[11px] font-semibold px-3 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-800 transition">
-                Laptop under ₦250k in Ikeja
-              </button>
-            </div>
-
-            <p id="voiceStatusText" class="hidden text-xs font-bold text-red-600 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
-              Listening... speak clearly now
-            </p>
-          </div>
+        <!-- Quick Presets -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="setQuickQuery('Fairly used iPhone under 400k in Lagos')"
+            class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-purple-800 transition">
+            iPhone under ₦400k in Lagos
+          </button>
+          <button type="button" onclick="setQuickQuery('Clean laptop under 250k in Ikeja')"
+            class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-purple-800 transition">
+            Laptop under ₦250k in Ikeja
+          </button>
         </div>
 
         <!-- Assistant Error -->
-        <div id="assistantError" class="hidden p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700"></div>
+        <div id="assistantError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700"></div>
 
-        <!-- Assistant Results Grid -->
-        <div id="assistantResultsBox" class="hidden pt-4 border-t border-purple-100 space-y-4">
-          <div class="p-4 rounded-2xl bg-purple-50/80 border border-purple-200 space-y-1.5">
+        <!-- Search Results -->
+        <div id="assistantResultsBox" class="hidden pt-4 border-t border-slate-100 space-y-3">
+          <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-200/70 space-y-1">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-extrabold text-purple-900">AI Comparison Summary</span>
-              <span id="detectedBudgetBadge" class="hidden px-2.5 py-0.5 rounded-full bg-white text-purple-800 border border-purple-200 text-[11px] font-bold"></span>
-              <span id="detectedLocationBadge" class="hidden px-2.5 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200 text-[11px] font-bold"></span>
+              <span class="text-xs font-extrabold text-purple-900">AI Match Summary</span>
+              <span id="detectedBudgetBadge" class="hidden px-2 py-0.5 rounded-md bg-white text-purple-800 border border-purple-200 text-[11px] font-bold"></span>
+              <span id="detectedLocationBadge" class="hidden px-2 py-0.5 rounded-md bg-white text-emerald-700 border border-emerald-200 text-[11px] font-bold"></span>
             </div>
             <p id="assistantSummaryText" class="text-xs sm:text-sm text-slate-700"></p>
           </div>
 
-          <div id="assistantCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <div id="assistantCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
-      </section>
-
-      <!-- 4. THREE FEATURE PILLAR CARDS -->
-      <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="glass-card rounded-3xl border border-purple-100 p-5 flex items-start gap-3.5">
-          <div class="w-11 h-11 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
-            <i data-lucide="rocket" class="w-5 h-5"></i>
-          </div>
-          <div class="space-y-1">
-            <h4 class="text-sm font-extrabold text-slate-900">Powerful Features</h4>
-            <ul class="text-xs text-slate-600 space-y-1">
-              <li class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> AI Ad Writer</li>
-              <li class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Smart Voice Search</li>
-              <li class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-amber-500"></i> More Visibility</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-3xl border border-purple-100 p-5 flex items-start gap-3.5">
-          <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-            <i data-lucide="shield-check" class="w-5 h-5"></i>
-          </div>
-          <div class="space-y-1">
-            <h4 class="text-sm font-extrabold text-slate-900">Safe &amp; Secure</h4>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Your account, wallet ledger, and marketplace listings are protected with enterprise encryption.
-            </p>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-3xl border border-purple-100 p-5 flex items-start gap-3.5">
-          <div class="w-11 h-11 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
-            <i data-lucide="headphones" class="w-5 h-5"></i>
-          </div>
-          <div class="space-y-1">
-            <h4 class="text-sm font-extrabold text-slate-900">24/7 Support</h4>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Need help boosting an ad or using Pro tools? Our Nigerian support team is always ready.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. BOTTOM UPGRADE CTA BANNER -->
-      <section class="upgrade-banner-bg rounded-[28px] border border-purple-200/80 p-6 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-        <div class="flex items-center gap-4 text-center sm:text-left">
-          <div class="w-12 h-12 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0 mx-auto sm:mx-0">
-            <i data-lucide="crown" class="w-7 h-7 text-amber-500 fill-amber-400"></i>
-          </div>
-          <div>
-            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
-              Upgrade Today and Take Your Selling to the Next Level!
-            </h3>
-            <p class="text-xs sm:text-sm text-slate-600">
-              More reach. More buyers. More sales across Nigeria.
-            </p>
-          </div>
-        </div>
-
-        {% for plan in plans %}
-        <form method="post" action="{% url 'premium:subscribe_wallet' plan.id %}" class="shrink-0">
-          {% csrf_token %}
-          <button type="submit" class="px-6 py-3 rounded-full purple-btn text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 transition">
-            <span>Go Pro Now (₦{{ plan.price_ngn|floatformat:0 }})</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
-        </form>
-        {% endfor %}
       </section>
 
     </main>
+  </div>
+
+  <!-- COMPACT PLAN / SUBSCRIPTION MODAL (ONLY OPENS WHEN CLICKED) -->
+  <div id="planModal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+            <i data-lucide="crown" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900">NaijaSale Pro Plan</h3>
+        </div>
+        <button type="button" onclick="togglePlanModal()" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
+        <p class="font-bold text-slate-800">
+          Status:
+          {% if membership.is_pro_active or request.user.is_staff or request.user.is_superuser %}
+            <span class="text-emerald-600">Active</span>
+          {% else %}
+            <span class="text-slate-500">Not Active</span>
+          {% endif %}
+        </p>
+        <p class="text-slate-600">Wallet Balance: <strong class="text-slate-900">₦{{ wallet.balance|floatformat:2 }}</strong> (<a href="/wallet/" class="text-purple-700 underline">Top Up</a>)</p>
+      </div>
+
+      {% for plan in plans %}
+      <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/40 space-y-3">
+        <div class="flex items-baseline justify-between">
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-900">{{ plan.name }}</h4>
+            <p class="text-xs text-slate-600">{{ plan.monthly_ai_credits }} AI credits &bull; {{ plan.duration_days }} days</p>
+          </div>
+          <span class="text-lg font-extrabold text-purple-800">₦{{ plan.price_ngn|floatformat:0 }}</span>
+        </div>
+
+        <form method="post" action="{% url 'premium:subscribe_wallet' plan.id %}">
+          {% csrf_token %}
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl brand-gradient text-white text-xs font-bold transition">
+            {% if membership.is_pro_active %}Add {{ plan.duration_days }} Days &amp; {{ plan.monthly_ai_credits }} Credits{% else %}Activate Now with Wallet{% endif %}
+          </button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
   </div>
 
   <script>
     lucide.createIcons();
 
     function toggleMobileSidebar() {
-      const sidebar = document.getElementById('leftSidebar');
-      const backdrop = document.getElementById('mobileBackdrop');
-      sidebar.classList.toggle('-translate-x-full');
-      backdrop.classList.toggle('hidden');
+      document.getElementById('leftSidebar').classList.toggle('-translate-x-full');
+      document.getElementById('mobileBackdrop').classList.toggle('hidden');
+    }
+
+    function togglePlanModal() {
+      const modal = document.getElementById('planModal');
+      modal.classList.toggle('hidden');
+      modal.classList.toggle('flex');
+    }
+
+    function switchToolTab(tab) {
+      const writerPanel = document.getElementById('panelWriter');
+      const searchPanel = document.getElementById('panelSearch');
+      const writerBtn = document.getElementById('tabBtnWriter');
+      const searchBtn = document.getElementById('tabBtnSearch');
+
+      if (tab === 'writer') {
+        writerPanel.classList.remove('hidden');
+        searchPanel.classList.add('hidden');
+        writerBtn.className = "py-2.5 px-3 rounded-lg bg-white text-slate-900 shadow-2xs text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition";
+        searchBtn.className = "py-2.5 px-3 rounded-lg text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition";
+      } else {
+        searchPanel.classList.remove('hidden');
+        writerPanel.classList.add('hidden');
+        searchBtn.className = "py-2.5 px-3 rounded-lg bg-white text-slate-900 shadow-2xs text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition";
+        writerBtn.className = "py-2.5 px-3 rounded-lg text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition";
+      }
     }
 
     function getCookie(name) {
@@ -645,7 +428,7 @@
       navigator.clipboard.writeText(text).then(() => {
         const original = btn.innerHTML;
         btn.innerHTML = 'Copied!';
-        setTimeout(() => { btn.innerHTML = original; lucide.createIcons(); }, 1600);
+        setTimeout(() => { btn.innerHTML = original; lucide.createIcons(); }, 1500);
       });
     }
 
@@ -654,34 +437,12 @@
       document.getElementById('adPriceInput').value = "650,000";
     }
 
-    function previewStudioPhotos(event) {
-      const files = Array.from(event.target.files || []).slice(0, 5);
-      if (!files.length) return;
-      const strip = document.getElementById('photoThumbStrip');
-      strip.innerHTML = '';
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = document.createElement('img');
-          img.src = e.target.result;
-          img.className = "w-12 h-12 rounded-xl object-cover border border-purple-200 shrink-0";
-          strip.prepend(img);
-        };
-        reader.readAsDataURL(file);
-      });
-      const addLabel = document.createElement('label');
-      addLabel.setAttribute('for', 'studioPhotoInput');
-      addLabel.className = "px-3 h-12 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-[11px] font-bold flex items-center justify-center cursor-pointer shrink-0";
-      addLabel.textContent = "+ Add More";
-      strip.appendChild(addLabel);
-    }
-
     function setQuickQuery(text) {
       document.getElementById('assistantQueryInput').value = text;
       document.getElementById('askAssistantBtn').click();
     }
 
-    // 1. AI Advert Writer AJAX Handler
+    // 1. AI Advert Writer
     document.getElementById('generateAdBtn').addEventListener('click', async () => {
       const btn = document.getElementById('generateAdBtn');
       const errBox = document.getElementById('adWriterError');
@@ -689,7 +450,7 @@
 
       errBox.classList.add('hidden');
       btn.disabled = true;
-      btn.innerHTML = '<span>Generating Professional Advert...</span>';
+      btn.innerHTML = '<span>Writing Advert...</span>';
 
       try {
         const response = await fetch("{% url 'premium:api_ad_writer' %}", {
@@ -714,7 +475,7 @@
           document.getElementById('generatedDescOut').textContent = data.description;
           const kwContainer = document.getElementById('generatedKeywordsOut');
           kwContainer.innerHTML = (data.keywords || []).map(k =>
-            `<span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-bold">#${k}</span>`
+            `<span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-200/70 text-[11px] font-semibold">#${k}</span>`
           ).join('');
           resBox.classList.remove('hidden');
           if (data.credits_remaining !== 999) {
@@ -726,12 +487,12 @@
         errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="wand-2" class="w-5 h-5"></i><span>Generate Professional Advert</span><i data-lucide="arrow-right" class="w-5 h-5"></i>';
+        btn.innerHTML = '<i data-lucide="wand-2" class="w-4 h-4"></i><span>Generate Professional Advert</span>';
         lucide.createIcons();
       }
     });
 
-    // 2. AI Shopping Assistant AJAX Handler
+    // 2. AI Shopping Assistant
     document.getElementById('askAssistantBtn').addEventListener('click', async () => {
       const btn = document.getElementById('askAssistantBtn');
       const errBox = document.getElementById('assistantError');
@@ -761,7 +522,7 @@
 
           const budgetBadge = document.getElementById('detectedBudgetBadge');
           if (data.budget) {
-            budgetBadge.textContent = `Max Budget: ${data.budget}`;
+            budgetBadge.textContent = `Max: ${data.budget}`;
             budgetBadge.classList.remove('hidden');
           } else {
             budgetBadge.classList.add('hidden');
@@ -776,20 +537,19 @@
           }
 
           grid.innerHTML = (data.listings || []).map(item => `
-            <a href="${item.url}" class="group block rounded-2xl border border-purple-100 hover:border-purple-400 bg-white overflow-hidden shadow-xs transition">
-              <div class="h-32 bg-purple-50 relative overflow-hidden">
+            <a href="${item.url}" class="group flex gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-purple-400 bg-white transition">
+              <div class="w-20 h-20 rounded-lg bg-slate-100 overflow-hidden shrink-0">
                 ${item.image_url
-                  ? `<img src="${item.image_url}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
-                  : `<div class="w-full h-full flex items-center justify-center text-purple-400 text-xs font-semibold">No Photo</div>`
+                  ? `<img src="${item.image_url}" alt="${item.title}" class="w-full h-full object-cover" />`
+                  : `<div class="w-full h-full flex items-center justify-center text-slate-400 text-[10px]">No Photo</div>`
                 }
-                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-slate-900/80 text-white text-[10px] font-bold">
-                  ${item.condition}
-                </span>
               </div>
-              <div class="p-3.5 space-y-1">
-                <p class="text-xs font-extrabold text-slate-900 line-clamp-1 group-hover:text-purple-700">${item.title}</p>
-                <p class="text-sm font-extrabold text-purple-700">${item.price_formatted}</p>
-                <p class="text-[11px] text-slate-500 truncate">${item.location} &bull; ${item.seller}</p>
+              <div class="min-w-0 flex-1 flex flex-col justify-between">
+                <div>
+                  <p class="text-xs font-extrabold text-slate-900 line-clamp-1 group-hover:text-purple-700">${item.title}</p>
+                  <p class="text-sm font-extrabold text-purple-700 mt-0.5">${item.price_formatted}</p>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate">${item.location} &bull; ${item.condition}</p>
               </div>
             </a>
           `).join('');
