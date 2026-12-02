@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import ProPlan, UserProMembership, AIUsageLog
+from .models import AIUsageLog, BuyerRequest, BuyerRequestOffer, ProPlan, UserProMembership
 
 
 @admin.register(ProPlan)
@@ -21,3 +21,17 @@ class AIUsageLogAdmin(admin.ModelAdmin):
     list_display = ("user", "tool", "credits_used", "used_fallback", "created_at")
     list_filter = ("tool", "used_fallback", "created_at")
     search_fields = ("user__username", "prompt_text")
+
+
+@admin.register(BuyerRequest)
+class BuyerRequestAdmin(admin.ModelAdmin):
+    list_display = ("title", "buyer", "budget_ngn", "location_text", "status", "created_at")
+    list_filter = ("status", "created_at")
+    search_fields = ("title", "details", "location_text", "buyer__username")
+
+
+@admin.register(BuyerRequestOffer)
+class BuyerRequestOfferAdmin(admin.ModelAdmin):
+    list_display = ("buyer_request", "seller", "offer_price_ngn", "contact_phone", "created_at")
+    list_filter = ("created_at",)
+    search_fields = ("buyer_request__title", "seller__username", "message")

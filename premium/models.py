@@ -108,3 +108,59 @@ class AIUsageLog(models.Model):
 
     def __str__(self):
         return f"{self.user.username} [{self.get_tool_display()}] @ {self.created_at.strftime('%Y-%m-%d %H:%M')}"
+
+
+class BuyerRequest(models.Model):
+    STATUS_CHOICES = (
+        ("OPEN", "Open"),
+        ("FULFILLED", "Fulfilled"),
+        ("CLOSED", "Closed"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    buyer = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="buyer_requests",
+    )
+    title = models.CharField(max_length=140)
+    category_name = models.CharField(max_length=100, blank=True)
+    details = models.TextField(max_length=1000)
+    budget_ngn = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    location_text = models.CharField(max_length=120, blank=True)
+    status = models.CharField(max_length=15, choices=STATUS_CHOICES, default="OPEN", db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Buyer Request"
+        verbose_name_plural = "Buyer Requests"
+
+    def __str__(self):
+        return f"{self.title} ({self.buyer.username})"
+
+
+class BuyerRequestOffer(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    buyer_request = models.ForeignKey(
+        BuyerRequest,
+        on_delete=models.CASCADE,
+        related_name="offers",
+    )
+    seller = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="submitted_request_offers",
+    )
+    offer_price_ngn = models.DecimalField(max_digits=12, decimal_places=2)
+    message = models.TextField(max_length=600)
+    contact_phone = models.CharField(max_length=40, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Buyer Request Offer"
+        verbose_name_plural = "Buyer Request Offers"
+
+    def __str__(self):
+        return f"Offer by {self.seller.username} on {self.buyer_request.title}"

@@ -12,7 +12,7 @@ from marketplace.models import Category, SiteSetting
 from marketplace.models_wallet import UserWallet, WalletTransaction
 
 from .ai_engine import generate_advert_copy, search_and_recommend_listings
-from .models import AIUsageLog, ProPlan, UserProMembership
+from .models import AIUsageLog, BuyerRequest, BuyerRequestOffer, ProPlan, UserProMembership
 
 
 def _get_or_init_default_plans():
@@ -39,6 +39,7 @@ def pro_studio_view(request):
     - Subscription & AI Credit Wallet status
     - AI Advert Writer (for Sellers)
     - AI Shopping Assistant + Voice Search (for Buyers)
+    - Buyer Request Board (Post needs & pitch Pro seller offers)
     """
     site_settings = SiteSetting.objects.first()
     plans = _get_or_init_default_plans()
@@ -46,6 +47,11 @@ def pro_studio_view(request):
     wallet, _ = UserWallet.objects.get_or_create(user=request.user)
     categories = Category.objects.all()
     recent_logs = AIUsageLog.objects.filter(user=request.user)[:6]
+    buyer_requests = (
+        BuyerRequest.objects.select_related("buyer")
+        .prefetch_related("offers__seller")
+        .filter(status="OPEN")[:25]
+    )
 
     context = {
         "site_settings": site_settings,
@@ -54,6 +60,7 @@ def pro_studio_view(request):
         "wallet": wallet,
         "categories": categories,
         "recent_logs": recent_logs,
+        "buyer_requests": buyer_requests,
     }
     return render(request, "premium/studio.html", context)
 
@@ -267,3 +274,90 @@ def api_ai_shopping_assistant(request):
             "credits_remaining": membership.credits_remaining if not is_staff_bypass else 999,
         }
     )
+
+
+@login_required
+@require_POST
+def create_buyer_request_view(request):
+    """Allows any logged-in buyer to post what they want to buy and their max budget."""
+    title = request.POST.get("title", "").strip()
+    category_name = request.POST.get("category_name", "").strip()
+    details = request.POST.get("details", "").strip()
+    location_text = request.POST.get("location_text", "").strip()
+    raw_budget = request.POST.get("budget_ngn", "").replace(",", "").strip()
+
+    if len(title) < 4 or len(details) < 5:
+        messages.error(request, "Please enter a clear title and details for what you want to buy.")
+        return redirect("/pro/?tab=requests")
+
+    budget_val = None
+    if raw_budget:
+        try:
+            budget_val = Decimal(raw_budget)
+        except Exception:
+            budget_val = None
+
+    BuyerRequest.objects.create(
+        buyer=request.user,
+        title=title[:140],
+        category_name=category_name[:100],
+        details=details[:1000],
+        budget_ngn=budget_val,
+        location_text=location_text[:120],
+    )
+    messages.success(request, "Your Buyer Request is live! Pro sellers can now send you offers.")
+    return redirect("/pro/?tab=requests")
+
+
+@login_required
+@require_POST
+def submit_request_offer_view(request, request_id):
+    """Allows Pro sellers to pitch an item and price directly on an open Buyer Request."""
+    buyer_req = get_object_or_404(BuyerRequest, id=request_id, status="OPEN")
+
+    if buyer_req.buyer == request.user:
+        messages.error(request, "You cannot submit a seller offer on your own buyer request.")
+        return redirect("/pro/?tab=requests")
+
+    membership, _ = UserProMembership.objects.get_or_create(user=request.user)
+    is_pro = membership.is_pro_active or request.user.is_staff or request.user.is_superuser
+    if not is_pro:
+        messages.error(request, "Active NaijaSale Pro membership required to pitch offers to buyers.")
+        return redirect("/pro/?tab=requests")
+
+    raw_price = request.POST.get("offer_price_ngn", "").replace(",", "").strip()
+    message_text = request.POST.get("message", "").strip()
+    contact_phone = request.POST.get("contact_phone", "").strip()
+
+    try:
+        offer_price = Decimal(raw_price)
+        if offer_price <= 0:
+            raise ValueError()
+    except Exception:
+        messages.error(request, "Please enter a valid offer price in Naira.")
+        return redirect("/pro/?tab=requests")
+
+    if len(message_text) < 4:
+        messages.error(request, "Please write a short note describing your item condition and availability.")
+        return redirect("/pro/?tab=requests")
+
+    BuyerRequestOffer.objects.create(
+        buyer_request=buyer_req,
+        seller=request.user,
+        offer_price_ngn=offer_price,
+        message=message_text[:600],
+        contact_phone=contact_phone[:40],
+    )
+    messages.success(request, f"Your offer of ₦{offer_price:,.0f} was sent to {buyer_req.buyer.username}!")
+    return redirect("/pro/?tab=requests")
+
+
+@login_required
+@require_POST
+def mark_request_fulfilled_view(request, request_id):
+    """Allows the buyer who posted a request to close it once fulfilled."""
+    buyer_req = get_object_or_404(BuyerRequest, id=request_id, buyer=request.user)
+    buyer_req.status = "FULFILLED"
+    buyer_req.save(update_fields=["status"])
+    messages.success(request, "Buyer request marked as Fulfilled and closed.")
+    return redirect("/pro/?tab=requests")

@@ -61,7 +61,7 @@
         <i data-lucide="menu" class="w-5 h-5"></i>
       </button>
 
-      <!-- Real NaijaSale Logo (uses site_settings.logo if set, otherwise your static logo path) -->
+      <!-- Real NaijaSale Logo -->
       <a href="/" class="flex items-center gap-2.5">
         {% if site_settings and site_settings.logo %}
           <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name|default:'NaijaSale' }}" class="h-10 w-auto object-contain" />
@@ -187,7 +187,7 @@
       </div>
       {% endif %}
 
-      <!-- TOP AI BANNER IMAGE (EXACT BANNER GRAPHIC) -->
+      <!-- TOP AI BANNER IMAGE -->
       <div class="rounded-2xl overflow-hidden border border-emerald-900/20 shadow-md bg-slate-950">
         <img src="{% static 'images/pro_studio_banner.jpg' %}" alt="Pro Studio — Create powerful and attractive ads with the help of Artificial Intelligence"
              class="w-full h-40 sm:h-52 md:h-56 object-cover object-center block" />
@@ -195,7 +195,7 @@
 
       <!-- ACTION TABS + STATUS BAR -->
       <div class="flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
           <button id="tabBtnWriter" type="button" onclick="switchToolTab('writer')"
             class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl emerald-cta text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition">
             <i data-lucide="wand-2" class="w-4 h-4"></i>
@@ -206,6 +206,13 @@
             class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-2xs">
             <i data-lucide="search" class="w-4 h-4 text-slate-700"></i>
             <span>Smart Buyer Search</span>
+          </button>
+
+          <button id="tabBtnRequests" type="button" onclick="switchToolTab('requests')"
+            class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-2xs">
+            <i data-lucide="hand-helping" class="w-4 h-4 text-emerald-700"></i>
+            <span>Buyer Requests</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">{{ buyer_requests|length }}</span>
           </button>
         </div>
 
@@ -397,6 +404,150 @@
         </div>
       </section>
 
+      <!-- PANEL 3: BUYER REQUEST BOARD -->
+      <section id="panelRequests" class="hidden writer-shell rounded-3xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-900">Buyer Request Board</h2>
+            <p class="text-xs text-slate-500">Post what you want to buy, or pitch your stock directly to ready buyers.</p>
+          </div>
+          <button type="button" onclick="document.getElementById('newRequestFormBox').classList.toggle('hidden')"
+            class="px-4 py-2 rounded-xl emerald-cta text-white text-xs font-extrabold flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Post What You Need</span>
+          </button>
+        </div>
+
+        <!-- Post New Buyer Request Form -->
+        <form id="newRequestFormBox" method="post" action="{% url 'premium:create_buyer_request' %}"
+          class="hidden rounded-2xl bg-white border border-emerald-200 p-4 space-y-3 shadow-2xs">
+          {% csrf_token %}
+          <p class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">New Buyer Request</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Item Needed *</label>
+              <input type="text" name="title" required placeholder="e.g. Clean iPhone 13 Pro 256GB"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:border-emerald-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Max Budget (₦)</label>
+              <input type="text" name="budget_ngn" placeholder="e.g. 480,000"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:border-emerald-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
+              <select name="category_name" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:border-emerald-600 focus:outline-none">
+                <option value="">Any Category</option>
+                {% for cat in categories %}
+                  <option value="{{ cat.name }}">{{ cat.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Your Location</label>
+              <input type="text" name="location_text" placeholder="e.g. Ikeja, Lagos"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:border-emerald-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Specifications &amp; Preferred Contact *</label>
+            <textarea name="details" rows="2" required placeholder="State battery health, color, condition, or your WhatsApp number..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:border-emerald-600 focus:outline-none"></textarea>
+          </div>
+
+          <button type="submit" class="px-5 py-2.5 rounded-xl emerald-cta text-white text-xs font-extrabold">
+            Publish Buyer Request
+          </button>
+        </form>
+
+        <!-- Active Buyer Requests List -->
+        <div class="space-y-3">
+          {% for req in buyer_requests %}
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">{{ req.title }}</h3>
+                  {% if req.budget_ngn %}
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-800">
+                      Budget: ₦{{ req.budget_ngn|floatformat:0 }}
+                    </span>
+                  {% endif %}
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">
+                  Posted by <strong>{{ req.buyer.first_name|default:req.buyer.username }}</strong>
+                  {% if req.location_text %} &bull; {{ req.location_text }}{% endif %}
+                  {% if req.category_name %} &bull; {{ req.category_name }}{% endif %}
+                  &bull; {{ req.created_at|timesince }} ago
+                </p>
+              </div>
+
+              {% if req.buyer == request.user %}
+                <form method="post" action="{% url 'premium:mark_request_fulfilled' req.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-800 hover:text-emerald-900 text-xs font-bold transition">
+                    Mark Fulfilled
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">{{ req.details }}</p>
+
+            {% if req.offers.all %}
+            <div class="pl-3 border-l-2 border-amber-400 space-y-2 pt-1">
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">
+                Seller Offers ({{ req.offers.count }})
+              </p>
+              {% for offer in req.offers.all %}
+              <div class="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/80 text-xs space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-slate-900">{{ offer.seller.first_name|default:offer.seller.username }}</span>
+                  <span class="font-extrabold text-emerald-800">₦{{ offer.offer_price_ngn|floatformat:0 }}</span>
+                </div>
+                <p class="text-slate-700">{{ offer.message }}</p>
+                {% if offer.contact_phone %}
+                  <p class="text-[11px] font-bold text-emerald-700">Contact / WhatsApp: {{ offer.contact_phone }}</p>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if req.buyer != request.user %}
+            <details class="pt-1">
+              <summary class="cursor-pointer text-xs font-extrabold text-emerald-700 hover:text-emerald-900 select-none">
+                + Send Seller Offer (Pro Sellers)
+              </summary>
+              <form method="post" action="{% url 'premium:submit_request_offer' req.id %}" class="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {% csrf_token %}
+                <input type="text" name="offer_price_ngn" required placeholder="Your Price (₦)"
+                  class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-emerald-600 focus:outline-none" />
+                <input type="text" name="contact_phone" placeholder="WhatsApp / Phone"
+                  class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-emerald-600 focus:outline-none" />
+                <button type="submit" class="py-2 px-3 rounded-xl emerald-cta text-white text-xs font-extrabold">
+                  Send Offer
+                </button>
+                <input type="text" name="message" required placeholder="Describe your item condition & location..."
+                  class="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-emerald-600 focus:outline-none" />
+              </form>
+            </details>
+            {% endif %}
+          </div>
+          {% empty %}
+          <div class="p-8 rounded-2xl bg-white border border-slate-200 text-center space-y-1">
+            <p class="text-sm font-extrabold text-slate-900">No open buyer requests yet</p>
+            <p class="text-xs text-slate-500">Click <strong>Post What You Need</strong> above to create the first request.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
       <!-- 4-PILLAR TRUST BAR -->
       <section class="rounded-2xl bg-white/95 border border-slate-200/80 px-4 py-3.5 shadow-2xs grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="flex items-center gap-2.5">
@@ -507,22 +658,33 @@
     }
 
     function switchToolTab(tab) {
-      const writerPanel = document.getElementById('panelWriter');
-      const searchPanel = document.getElementById('panelSearch');
-      const writerBtn = document.getElementById('tabBtnWriter');
-      const searchBtn = document.getElementById('tabBtnSearch');
+      const panels = {
+        writer: document.getElementById('panelWriter'),
+        search: document.getElementById('panelSearch'),
+        requests: document.getElementById('panelRequests'),
+      };
+      const buttons = {
+        writer: document.getElementById('tabBtnWriter'),
+        search: document.getElementById('tabBtnSearch'),
+        requests: document.getElementById('tabBtnRequests'),
+      };
 
-      if (tab === 'writer') {
-        writerPanel.classList.remove('hidden');
-        searchPanel.classList.add('hidden');
-        writerBtn.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl emerald-cta text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition";
-        searchBtn.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-2xs";
-      } else {
-        searchPanel.classList.remove('hidden');
-        writerPanel.classList.add('hidden');
-        searchBtn.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl emerald-cta text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition";
-        writerBtn.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-2xs";
-      }
+      const activeCls = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl emerald-cta text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition";
+      const inactiveCls = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-2xs";
+
+      Object.keys(panels).forEach(key => {
+        if (key === tab) {
+          panels[key].classList.remove('hidden');
+          buttons[key].className = activeCls;
+        } else {
+          panels[key].classList.add('hidden');
+          buttons[key].className = inactiveCls;
+        }
+      });
+    }
+
+    if (new URLSearchParams(window.location.search).get('tab') === 'requests') {
+      switchToolTab('requests');
     }
 
     function updateCharCount() {
