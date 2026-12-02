@@ -4,6 +4,7 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -455,7 +456,7 @@ def mark_trade_swapped_view(request, trade_id):
 
 
 def swap_community_view(request):
-    """Public free Swap & Trade-In Community feed with instant category/swap filters."""
+    """Public free Swap & Trade-In Community feed with category icon filters."""
     site_settings = SiteSetting.objects.first()
     q = request.GET.get("q", "").strip().lower()
     filter_tag = request.GET.get("filter", "all").strip().lower()
@@ -466,10 +467,26 @@ def swap_community_view(request):
         .filter(status="OPEN")
     )
 
+    category_keywords = {
+        "phones": ["iphone", "promax", "pro max", "samsung", "galaxy", "tecno", "infinix", "redmi", "xiaomi", "pixel", "itel", "oppo", "vivo", "phone", "11", "12", "13", "14", "15", "16"],
+        "laptops": ["laptop", "macbook", "mac", "hp", "dell", "lenovo", "thinkpad", "asus", "acer", "elitebook", "pc", "ipad"],
+        "cars": ["car", "toyota", "honda", "lexus", "benz", "mercedes", "camry", "corolla", "accord", "suv", "hyundai", "kia", "ford", "bus", "bike"],
+        "properties": ["house", "flat", "apartment", "land", "plot", "shop", "office", "duplex", "bungalow", "selfcon", "room"],
+        "fashion": ["shoe", "sneaker", "bag", "watch", "cloth", "dress", "shirt", "jean", "wig", "hair", "gold", "chain", "perfume"],
+        "furniture": ["chair", "sofa", "couch", "bed", "mattress", "table", "desk", "wardrobe", "cabinet", "shelf", "tv", "fridge", "ac"],
+    }
+
     if filter_tag == "direct":
         qs = qs.filter(topup_direction="NONE")
-    elif filter_tag in ("iphone", "samsung", "laptop", "car"):
-        qs = qs.filter(have_item__icontains=filter_tag) | qs.filter(want_item__icontains=filter_tag)
+    elif filter_tag in category_keywords:
+        keyword_q = Q()
+        for kw in category_keywords[filter_tag]:
+            keyword_q |= (
+                Q(have_item__icontains=kw)
+                | Q(want_item__icontains=kw)
+                | Q(details__icontains=kw)
+            )
+        qs = qs.filter(keyword_q)
 
     trades = list(qs[:40])
     if q:
@@ -479,6 +496,8 @@ def swap_community_view(request):
             or q in t.want_item.lower()
             or q in t.details.lower()
             or q in t.location_text.lower()
+            or q in t.owner.username.lower()
+            or q in (t.owner.first_name or "").lower()
         ]
 
     context = {

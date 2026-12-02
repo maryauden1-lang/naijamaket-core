@@ -3,65 +3,519 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Swap &amp; Trade-In Community — {{ site_settings.site_name|default:"NaijaSale" }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#009B2F" />
+  <title>Swap Community — {{ site_settings.site_name|default:"NaijaSale" }}</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8f9fa; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F4F7FB;
+      color: #0B1B33;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .soft-card {
+      background: #FFFFFF;
+      box-shadow: 0 8px 26px -6px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .cat-tile {
+      background: #FFFFFF;
+      box-shadow: 0 5px 16px -4px rgba(15, 23, 42, 0.09);
+    }
+    .green-btn {
+      background: linear-gradient(180deg, #16C647 0%, #009B2F 100%);
+      box-shadow: 0 6px 16px -3px rgba(0, 155, 47, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    .green-btn:hover {
+      background: linear-gradient(180deg, #12B540 0%, #008628 100%);
+    }
+    .blue-avatar {
+      background: linear-gradient(180deg, #2584FF 0%, #005AD6 100%);
+      box-shadow: 0 4px 12px rgba(0, 90, 214, 0.3);
+    }
+    .safe-tip-banner {
+      background: linear-gradient(95deg, #ECFEF0 0%, #E7FDEE 58%, #D3F9DC 100%);
+      border: 1.5px solid #A8ECB9;
+    }
+    .bottom-nav-shadow {
+      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.08);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-900">
+<body class="min-h-screen pb-28 antialiased">
 
-  <!-- Top Bar -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <a href="{% url 'marketplace:home' %}" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 hover:text-purple-700 bg-slate-100 px-3 py-2 rounded-xl">
-          <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          <span>Market</span>
-        </a>
-        <div class="flex items-center gap-2">
-          <span class="font-black text-base sm:text-lg tracking-tight">Swap Community</span>
-          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase">Free</span>
+  <!-- TOAST FEEDBACK -->
+  <div id="swapToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[90] hidden bg-[#0B1B33] text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-xl">
+    Copied link!
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="max-w-2xl mx-auto px-3.5 sm:px-5 pt-3.5 space-y-4">
+
+    <!-- 1. TOP HEADER -->
+    <header class="flex items-center justify-between gap-2 pt-0.5">
+      <!-- Brand: Swap Arrows + Divider + Swap Community -->
+      <a href="{% url 'swap:community' %}" class="flex items-center gap-2.5 min-w-0">
+        <!-- Green & Blue Dual Swap Arrows Logo -->
+        <svg class="w-11 h-11 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 21C10.4 13.5 17 8 24.8 8C29.7 8 34.1 10.2 37 13.7L40.5 10.2V20.5H30.2L33.7 17C31.7 14.5 28.4 12.8 24.8 12.8C19.5 12.8 15 16.4 13.8 21.4L9 21Z" fill="#00A634"/>
+          <path d="M39 27C37.6 34.5 31 40 23.2 40C18.3 40 13.9 37.8 11 34.3L7.5 37.8V27.5H17.8L14.3 31C16.3 33.5 19.6 35.2 23.2 35.2C28.5 35.2 33 31.6 34.2 26.6L39 27Z" fill="#0A66E6"/>
+        </svg>
+
+        <div class="h-10 w-px bg-slate-300/80 shrink-0"></div>
+
+        <div class="leading-none min-w-0">
+          <span class="block text-[21px] sm:text-[23px] font-black tracking-tight text-[#0B1B33] leading-[1.02]">Swap</span>
+          <span class="block text-[17px] sm:text-[19px] font-extrabold tracking-tight text-[#009B2F] leading-[1.08]">Community</span>
+          <span class="block text-[9.5px] sm:text-[10px] font-semibold text-slate-600 mt-0.5 tracking-tight truncate">Buy &bull; Sell &bull; Swap &bull; Connect</span>
         </div>
-      </div>
+      </a>
 
-      <div class="flex items-center gap-2">
-        <a href="{% url 'premium:studio' %}" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-extrabold text-purple-700 bg-purple-50 border border-purple-200 px-3 py-2 rounded-xl hover:bg-purple-100">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          <span>Pro Studio</span>
+      <!-- Right Actions: FREE Pill + Bell + Blue Avatar -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#DCFCE7] text-[#008F2B] font-extrabold text-xs tracking-wide">
+          <span class="w-4 h-4 rounded-full bg-[#009B2F] text-white flex items-center justify-center shrink-0">
+            <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span>FREE</span>
+        </span>
+
+        <a href="{% url 'marketplace:inbox' %}" class="relative p-1.5 text-[#0B1B33] hover:text-[#009B2F] transition" title="Notifications &amp; Messages">
+          <i data-lucide="bell" class="w-6 h-6 stroke-[2]"></i>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#EF4444] ring-2 ring-[#F4F7FB] absolute top-1 right-1"></span>
         </a>
-        <button type="button" onclick="document.getElementById('postSwapCard').classList.toggle('hidden')"
-          class="inline-flex items-center gap-1.5 text-xs font-black text-white bg-purple-700 hover:bg-purple-800 px-4 py-2 rounded-xl shadow-xs">
-          <i data-lucide="repeat" class="w-4 h-4"></i>
-          <span>Post Swap</span>
-        </button>
+
+        <a href="{% if user.is_authenticated %}{% url 'marketplace:dashboard' %}{% else %}{% url 'marketplace:login' %}{% endif %}"
+           class="w-10 h-10 rounded-full blue-avatar text-white flex items-center justify-center overflow-hidden shrink-0"
+           title="{% if user.is_authenticated %}My Account{% else %}Sign In{% endif %}">
+          {% if user.is_authenticated and user.seller_profile.avatar %}
+            <img src="{{ user.seller_profile.avatar.url }}" alt="{{ user.username }}" class="w-full h-full object-cover" />
+          {% else %}
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="8.5" r="4"/>
+              <path d="M4.5 20.5c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/>
+            </svg>
+          {% endif %}
+        </a>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="max-w-6xl mx-auto w-full px-4 py-5 space-y-5 flex-1">
-
+    <!-- ALERTS -->
     {% if messages %}
       <div class="space-y-2">
         {% for message in messages %}
-          <div class="p-3 rounded-xl text-xs font-bold border {% if message.tags == 'error' %}bg-rose-50 text-rose-800 border-rose-200{% else %}bg-emerald-50 text-emerald-900 border-emerald-200{% endif %}">
-            {{ message }}
+          <div class="px-4 py-3 rounded-2xl text-xs font-bold border flex items-center justify-between gap-2 {% if message.tags == 'error' %}bg-rose-50 text-rose-800 border-rose-200{% else %}bg-[#ECFDF3] text-[#007A25] border-[#A8ECB9]{% endif %}">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-700 font-black">✕</button>
           </div>
         {% endfor %}
       </div>
     {% endif %}
 
-    <!-- Post Swap Deal Form -->
-    <section id="postSwapCard" class="hidden bg-white rounded-2xl border border-purple-200 p-4 sm:p-6 shadow-sm space-y-4">
+    <!-- 2. SEARCH BAR -->
+    <form method="get" action="{% url 'swap:community' %}" class="soft-card rounded-[22px] p-1.5 flex items-center gap-2">
+      {% if active_filter and active_filter != 'all' %}
+        <input type="hidden" name="filter" value="{{ active_filter }}" />
+      {% endif %}
+      <div class="flex-1 flex items-center gap-2.5 bg-[#F2F6FA] rounded-2xl px-3.5 h-11 min-w-0">
+        <i data-lucide="search" class="w-5 h-5 text-[#0B1B33] shrink-0 stroke-[2.2]"></i>
+        <input
+          type="text"
+          name="q"
+          value="{{ search_query }}"
+          placeholder="Search swaps (e.g. iPhone 13, Samsung S23, Mac)"
+          class="w-full bg-transparent text-xs sm:text-sm font-medium text-[#0B1B33] placeholder:text-slate-500 focus:outline-none truncate"
+        />
+        {% if search_query %}
+          <a href="{% url 'swap:community' %}" class="text-slate-400 hover:text-slate-700 text-xs font-black px-1">✕</a>
+        {% endif %}
+      </div>
+
+      <button type="submit" aria-label="Search Swaps"
+        class="w-14 h-11 rounded-2xl green-btn text-white flex items-center justify-center shrink-0 active:scale-95 transition">
+        <i data-lucide="search" class="w-5 h-5 stroke-[2.5]"></i>
+      </button>
+    </form>
+
+    <!-- 3. CATEGORY ICON TILES -->
+    <section id="swapCategoriesStrip" aria-label="Swap Categories" class="space-y-2">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
+
+        <!-- Phones -->
+        <a href="?filter={% if active_filter == 'phones' %}all{% else %}phones{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
+           class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'phones' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
+          <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
+            <rect x="9" y="3" width="18" height="30" rx="4" fill="#0B1B33"/>
+            <rect x="11" y="5.5" width="14" height="23.5" rx="2.2" fill="url(#phoneGrad)"/>
+            <rect x="15" y="4.2" width="6" height="1" rx="0.5" fill="#475569"/>
+            <circle cx="18" cy="30.8" r="1" fill="#94A3B8"/>
+            <defs><linearGradient id="phoneGrad" x1="11" y1="5.5" x2="25" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#0266D6"/></linearGradient></defs>
+          </svg>
+          <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">Phones</span>
+        </a>
+
+        <!-- Laptops -->
+        <a href="?filter={% if active_filter == 'laptops' %}all{% else %}laptops{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
+           class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'laptops' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
+          <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
+            <rect x="6" y="7" width="24" height="16" rx="2.5" fill="#0F172A"/>
+            <rect x="8" y="9" width="20" height="12" rx="1.2" fill="url(#lapGrad)"/>
+            <path d="M3 24.5C3 23.7 3.7 23 4.5 23H31.5C32.3 23 33 23.7 33 24.5V25.5C33 26.6 32.1 27.5 31 27.5H5C3.9 27.5 3 26.6 3 25.5V24.5Z" fill="#94A3B8"/>
+            <rect x="14" y="24" width="8" height="1.5" rx="0.75" fill="#475569"/>
+            <defs><linearGradient id="lapGrad" x1="8" y1="9" x2="28" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs>
+          </svg>
+          <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">Laptops</span>
+        </a>
+
+        <!-- Cars -->
+        <a href="?filter={% if active_filter == 'cars' %}all{% else %}cars{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
+           class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'cars' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
+          <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
+            <path d="M8 17L10.8 10.6C11.4 9.3 12.6 8.5 14 8.5H22C23.4 8.5 24.6 9.3 25.2 10.6L28 17H8Z" fill="#DC2626"/>
+            <path d="M11.5 15.5L13 11.5H23L24.5 15.5H11.5Z" fill="#E0F2FE"/>
+            <rect x="5" y="16" width="26" height="9.5" rx="3.5" fill="#EF4444"/>
+            <rect x="7" y="24.5" width="4.5" height="4" rx="1.5" fill="#0F172A"/>
+            <rect x="24.5" y="24.5" width="4.5" height="4" rx="1.5" fill="#0F172A"/>
+            <circle cx="9.5" cy="20.5" r="2" fill="#FEF08A"/>
+            <circle cx="26.5" cy="20.5" r="2" fill="#FEF08A"/>
+            <rect x="14" y="20" width="8" height="3" rx="1" fill="#1E293B"/>
+          </svg>
+          <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">Cars</span>
+        </a>
+
+        <!-- Properties -->
+        <a href="?filter={% if active_filter == 'properties' %}all{% else %}properties{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
+           class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'properties' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
+          <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
+            <path d="M6 16.5L18 6.5L30 16.5V29C30 29.8 29.3 30.5 28.5 30.5H7.5C6.7 30.5 6 29.8 6 29V16.5Z" fill="#FEF3C7"/>
+            <path d="M4 17.5L18 5.5L32 17.5" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18 5.5L31 16.5" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="15" y="20" width="6" height="10.5" rx="1.5" fill="#92400E"/>
+            <rect x="9.5" y="19" width="4" height="4" rx="1" fill="#38BDF8"/>
+            <rect x="22.5" y="19" width="4" height="4" rx="1" fill="#38BDF8"/>
+          </svg>
+          <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">Properties</span>
+        </a>
+
+        <!-- Fashion -->
+        <a href="?filter={% if active_filter == 'fashion' %}all{% else %}fashion{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
+           class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'fashion' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
+          <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
+            <path d="M13 13V10C13 7.2 15.2 5 18 5C20.8 5 23 7.2 23 10V13" stroke="#EA580C" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M8.5 12H27.5L29 29C29.1 30.1 28.2 31 27.1 31H8.9C7.8 31 6.9 30.1 7 29L8.5 12Z" fill="url(#bagGrad)"/>
+            <circle cx="13.5" cy="15.5" r="1.2" fill="#9A3412"/>
+            <circle cx="22.5" cy="15.5" r="1.2" fill="#9A3412"/>
+            <defs><linearGradient id="bagGrad" x1="8" y1="12" x2="28" y2="31" gradientUnits="userSpaceOnUse"><stop stop-color="#FBBF24"/><stop offset="1" stop-color="#EA580C"/></linearGradient></defs>
+          </svg>
+          <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">Fashion</span>
+        </a>
+
+        <!-- Furniture -->
+        <a href="?filter={% if active_filter == 'furniture' %}all{% else %}furniture{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
+           class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'furniture' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
+          <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
+            <rect x="8" y="9" width="20" height="12" rx="4" fill="#2563EB"/>
+            <rect x="4.5" y="15" width="5.5" height="11" rx="2.5" fill="#1D4ED8"/>
+            <rect x="26" y="15" width="5.5" height="11" rx="2.5" fill="#1D4ED8"/>
+            <rect x="8.5" y="18.5" width="19" height="7.5" rx="2" fill="#3B82F6"/>
+            <rect x="8" y="26" width="2.8" height="3.5" rx="1" fill="#1E293B"/>
+            <rect x="25.2" y="26" width="2.8" height="3.5" rx="1" fill="#1E293B"/>
+          </svg>
+          <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">Furniture</span>
+        </a>
+
+        <!-- More (Toggles Direct Swap / All Filters) -->
+        <button type="button" onclick="document.getElementById('moreFiltersDrawer').classList.toggle('hidden')"
+           class="cat-tile shrink-0 w-[74px] sm:flex-1 py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 {% if active_filter == 'direct' %}ring-2 ring-[#009B2F] bg-[#F0FDF4]{% endif %}">
+          <div class="w-8 h-8 flex items-center justify-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0B1B33]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0B1B33]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0B1B33]"></span>
+          </div>
+          <span class="text-[11px] font-extrabold text-[#0B1B33] leading-none">More</span>
+        </button>
+
+      </div>
+
+      <!-- Expandable Quick Filter Bar (When "More" is tapped) -->
+      <div id="moreFiltersDrawer" class="{% if active_filter != 'direct' %}hidden{% endif %} flex items-center gap-2 flex-wrap px-1 pt-0.5">
+        <a href="{% url 'swap:community' %}"
+           class="px-3 py-1.5 rounded-full text-xs font-extrabold {% if active_filter == 'all' %}bg-[#009B2F] text-white{% else %}bg-white text-slate-700 border border-slate-200{% endif %}">
+          All Swaps
+        </a>
+        <a href="?filter=direct{% if search_query %}&q={{ search_query }}{% endif %}"
+           class="px-3 py-1.5 rounded-full text-xs font-extrabold {% if active_filter == 'direct' %}bg-[#009B2F] text-white{% else %}bg-white text-slate-700 border border-slate-200{% endif %}">
+          Direct Swap (No Cash)
+        </a>
+        <a href="{% url 'premium:studio' %}"
+           class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-200">
+          ✨ Pro Studio AI
+        </a>
+      </div>
+    </section>
+
+    <!-- 4. SAFE SWAP TIP BANNER -->
+    <section aria-label="Safe Swap Tip" class="safe-tip-banner rounded-[22px] px-3.5 py-3 flex items-center justify-between gap-2.5 overflow-hidden">
+      <!-- Left Shield Icon -->
+      <div class="shrink-0">
+        <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 52 52" fill="none">
+          <path d="M22 8L37 13.5V25.5C37 35 30.5 42.2 22 45C13.5 42.2 7 35 7 25.5V13.5L22 8Z" fill="#00A634"/>
+          <path d="M15.5 26.2L20 30.7L29.2 21.5" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M41 15L46 12" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M42.5 23H48" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M41 31L46 34" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <!-- Center Text -->
+      <div class="flex-1 min-w-0 leading-snug">
+        <h2 class="text-[13px] sm:text-sm font-black italic text-[#007022] tracking-tight">Safe Swap Tip:</h2>
+        <p class="text-[10.5px] sm:text-xs font-medium text-[#0F2A1A] leading-[1.35] mt-0.5">
+          Always meet in public places (malls, banks, verified shops) and inspect items. Use iCloud/Google lock and check battery health.
+        </p>
+      </div>
+
+      <!-- Right Handshake Graphic -->
+      <div class="shrink-0 hidden min-[370px]:block">
+        <svg class="w-16 h-12 sm:w-20 sm:h-14" viewBox="0 0 88 64" fill="none">
+          <path d="M36 7L34 14M44 5V13M52 7L54 14" stroke="#16A34A" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M6 34L17 20L30 28L18 44L6 34Z" fill="#009B2F"/>
+          <path d="M82 34L71 20L58 28L70 44L82 34Z" fill="#16C647"/>
+          <path d="M24 27L35 20C38 18 42 18.5 45 21L56 29C58.5 31 58.8 34.5 56.8 37L46 49C43.5 51.5 39.5 51.8 36.8 49.5L22 38C19.8 36 19.8 32 22 29.5L24 27Z" fill="#22C55E"/>
+          <path d="M64 27L53 20C50 18 46 18.5 43 21L37 26L45 32C47.5 34 47.5 37.5 45.5 39.5L43 42L51 47C54 49 57.5 48.5 59.8 46L66 38C68.2 35.5 67.5 30 64 27Z" fill="#4ADE80"/>
+          <path d="M31 44L35 48M36 47L40 51M41 49L45 52" stroke="#15803D" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 5. ACTIVE FILTER PILL (IF FILTERING) -->
+    {% if active_filter != 'all' or search_query %}
+      <div class="flex items-center justify-between px-1">
+        <p class="text-xs font-bold text-slate-600">
+          Showing <strong>{{ trades|length }}</strong> swap deal{{ trades|length|pluralize }}
+          {% if active_filter != 'all' %} in <span class="text-[#009B2F] capitalize">{{ active_filter }}</span>{% endif %}
+          {% if search_query %} for "{{ search_query }}"{% endif %}
+        </p>
+        <a href="{% url 'swap:community' %}" class="text-xs font-extrabold text-[#0A66E6] hover:underline">Clear filter</a>
+      </div>
+    {% endif %}
+
+    <!-- 6. SWAP LISTINGS FEED -->
+    <section aria-label="Swap Listings" class="space-y-4">
+      {% for trade in trades %}
+        <article class="soft-card rounded-[26px] p-3.5 sm:p-4 space-y-3.5 border border-slate-100">
+
+          <!-- Top Row: Image Left + Badges & Details Right -->
+          <div class="flex gap-3 sm:gap-4 items-start">
+            <!-- Photo Thumbnail -->
+            <div class="relative w-[112px] h-[118px] sm:w-36 sm:h-36 rounded-2xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200/70">
+              {% if trade.item_image %}
+                <img src="{{ trade.item_image.url }}" alt="{{ trade.have_item }}" class="w-full h-full object-cover" loading="lazy" />
+                <span class="absolute bottom-2 left-2 bg-slate-950/70 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-lg inline-flex items-center gap-1">
+                  <i data-lucide="camera" class="w-3 h-3"></i>
+                  <span>1/1</span>
+                </span>
+              {% else %}
+                <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-emerald-50 to-blue-50 text-slate-400 p-2 text-center">
+                  <i data-lucide="repeat" class="w-8 h-8 text-[#009B2F] mb-1"></i>
+                  <span class="text-[10px] font-extrabold text-slate-500">Swap Deal</span>
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Right Details -->
+            <div class="flex-1 min-w-0 space-y-2">
+              <!-- HAS & WANTS Pills -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#008227] text-[11px] font-extrabold max-w-full">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="#009B2F"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg>
+                  <span class="truncate">HAS: {{ trade.have_item }}</span>
+                </span>
+
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E0F2FE] text-[#0266D6] text-[11px] font-extrabold max-w-full">
+                  <span class="leading-none">🔥</span>
+                  <span class="truncate">WANTS: {{ trade.want_item }}</span>
+                </span>
+              </div>
+
+              <!-- Bold Meta Headline -->
+              <h3 class="text-[14.5px] sm:text-[16px] font-extrabold text-[#0B1B33] leading-[1.3] break-words">
+                {{ trade.owner.first_name|default:trade.owner.username }}
+                &bull; {{ trade.condition }}
+                {% if trade.location_text %} &bull; {{ trade.location_text }}{% endif %}
+                &bull; {{ trade.get_topup_direction_display }}{% if trade.topup_amount_ngn %} (₦{{ trade.topup_amount_ngn|floatformat:0|intcomma }}){% endif %}
+              </h3>
+
+              <!-- Description -->
+              <p class="text-xs sm:text-[13.5px] font-medium text-slate-600 leading-relaxed break-words">
+                {{ trade.details }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Swap Offers Box -->
+          <div class="rounded-2xl bg-[#F3F7FB] p-3 space-y-2.5 border border-slate-200/60">
+            <button type="button"
+              onclick="document.getElementById('offersBody-{{ trade.id }}').classList.toggle('hidden')"
+              class="w-full flex items-center justify-between text-left">
+              <span class="inline-flex items-center gap-2 text-[13px] font-extrabold text-[#0B1B33]">
+                <i data-lucide="repeat" class="w-4 h-4 text-[#0A66E6] stroke-[2.5]"></i>
+                <span>Swap Offers ({{ trade.proposals.count }})</span>
+              </span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+            </button>
+
+            <div id="offersBody-{{ trade.id }}" class="space-y-2">
+              {% for prop in trade.proposals.all %}
+                <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200/70 flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <!-- Proposer Avatar -->
+                    <div class="w-11 h-11 rounded-full overflow-hidden bg-[#0A66E6] text-white font-black text-sm flex items-center justify-center shrink-0 border-2 border-slate-100">
+                      {% if prop.proposer.seller_profile.avatar %}
+                        <img src="{{ prop.proposer.seller_profile.avatar.url }}" alt="{{ prop.proposer.username }}" class="w-full h-full object-cover" />
+                      {% else %}
+                        {{ prop.proposer.first_name|default:prop.proposer.username|slice:":1"|upper }}
+                      {% endif %}
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                      <p class="text-[13px] font-extrabold text-[#0B1B33] truncate">
+                        {{ prop.proposer.first_name|default:prop.proposer.username }}: {{ prop.offered_item }}
+                        {% if prop.cash_difference_ngn > 0 %}
+                          <span class="text-[#009B2F]">(+₦{{ prop.cash_difference_ngn|floatformat:0|intcomma }})</span>
+                        {% endif %}
+                      </p>
+                      <p class="text-[11.5px] font-medium text-slate-500 truncate">{{ prop.message }}</p>
+                      {% if prop.contact_phone %}
+                        <a href="tel:{{ prop.contact_phone }}" class="inline-flex items-center gap-1 text-xs font-extrabold text-[#009B2F] mt-0.5 hover:underline">
+                          <i data-lucide="phone" class="w-3 h-3 fill-[#009B2F]"></i>
+                          <span>{{ prop.contact_phone }}</span>
+                        </a>
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <!-- Outlined Blue Chat Button -->
+                  {% if prop.contact_phone %}
+                    <button type="button"
+                      onclick="openWhatsAppChat('{{ prop.contact_phone|escapejs }}', '{{ prop.offered_item|escapejs }}')"
+                      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-[#0A66E6] text-[#0A66E6] hover:bg-[#0A66E6] hover:text-white text-xs font-extrabold transition shrink-0">
+                      <i data-lucide="message-circle" class="w-3.5 h-3.5 fill-current"></i>
+                      <span>Chat</span>
+                    </button>
+                  {% else %}
+                    <a href="{% url 'marketplace:inbox' %}"
+                      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-[#0A66E6] text-[#0A66E6] hover:bg-[#0A66E6] hover:text-white text-xs font-extrabold transition shrink-0">
+                      <i data-lucide="message-circle" class="w-3.5 h-3.5 fill-current"></i>
+                      <span>Chat</span>
+                    </a>
+                  {% endif %}
+                </div>
+              {% empty %}
+                <p class="text-[11.5px] font-semibold text-slate-500 px-1">
+                  No offers yet.{% if trade.owner != request.user %} Tap <strong>Propose Swap</strong> below to make the first offer!{% endif %}
+                </p>
+              {% endfor %}
+            </div>
+
+            <!-- Inline Propose Swap Form (Hidden until tapped) -->
+            {% if user.is_authenticated and trade.owner != request.user %}
+              <form id="proposeForm-{{ trade.id }}" method="post" action="{% url 'swap:propose_swap' trade.id %}" class="hidden pt-2 border-t border-slate-200/80 space-y-2">
+                {% csrf_token %}
+                <p class="text-[11px] font-extrabold text-[#008227] uppercase tracking-wider">Send Your Swap Offer</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input type="text" name="offered_item" required placeholder="Your item (e.g. 16 Pro 256GB)"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:border-[#009B2F] focus:outline-none" />
+                  <input type="text" name="cash_difference_ngn" placeholder="Cash top-up (₦ optional)"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:border-[#009B2F] focus:outline-none" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input type="text" name="contact_phone" placeholder="WhatsApp / Phone number"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:border-[#009B2F] focus:outline-none" />
+                  <input type="text" name="message" required placeholder="Location &amp; condition note..."
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:border-[#009B2F] focus:outline-none" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-full green-btn text-white text-xs font-extrabold">
+                  Submit Swap Offer
+                </button>
+              </form>
+            {% endif %}
+          </div>
+
+          <!-- Bottom Action Bar: Save | Share | Mark as Swapped / Propose Swap -->
+          <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button type="button"
+              data-swap-save="{{ trade.id }}"
+              onclick="toggleSaveSwap('{{ trade.id }}', this)"
+              class="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs sm:text-[13px] font-extrabold text-[#0B1B33] hover:text-[#009B2F] transition">
+              <i data-lucide="bookmark" class="w-4 h-4 stroke-[2.2]"></i>
+              <span>Save</span>
+            </button>
+
+            <div class="h-5 w-px bg-slate-200"></div>
+
+            <button type="button"
+              onclick="shareSwapDeal('{{ trade.have_item|escapejs }}', '{{ trade.want_item|escapejs }}')"
+              class="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs sm:text-[13px] font-extrabold text-[#0B1B33] hover:text-[#0A66E6] transition">
+              <i data-lucide="share-2" class="w-4 h-4 stroke-[2.2]"></i>
+              <span>Share</span>
+            </button>
+
+            {% if trade.owner == request.user %}
+              <form method="post" action="{% url 'swap:mark_swapped' trade.id %}" class="shrink-0">
+                {% csrf_token %}
+                <button type="submit"
+                  class="px-4 sm:px-5 py-2.5 rounded-full green-btn text-white text-xs sm:text-[13px] font-extrabold inline-flex items-center gap-1.5 active:scale-95 transition">
+                  <i data-lucide="repeat" class="w-4 h-4 stroke-[2.5]"></i>
+                  <span>Mark as Swapped</span>
+                </button>
+              </form>
+            {% elif user.is_authenticated %}
+              <button type="button"
+                onclick="toggleProposeForm('{{ trade.id }}')"
+                class="px-4 sm:px-5 py-2.5 rounded-full green-btn text-white text-xs sm:text-[13px] font-extrabold inline-flex items-center gap-1.5 shrink-0 active:scale-95 transition">
+                <i data-lucide="repeat" class="w-4 h-4 stroke-[2.5]"></i>
+                <span>Propose Swap</span>
+              </button>
+            {% else %}
+              <a href="{% url 'marketplace:login' %}"
+                class="px-4 sm:px-5 py-2.5 rounded-full green-btn text-white text-xs sm:text-[13px] font-extrabold inline-flex items-center gap-1.5 shrink-0">
+                <i data-lucide="repeat" class="w-4 h-4 stroke-[2.5]"></i>
+                <span>Propose Swap</span>
+              </a>
+            {% endif %}
+          </div>
+
+        </article>
+      {% empty %}
+        <div class="soft-card rounded-[26px] p-10 text-center space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-[#DCFCE7] text-[#009B2F] flex items-center justify-center">
+            <i data-lucide="repeat" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-base font-black text-[#0B1B33]">No active swaps here yet</h3>
+          <p class="text-xs text-slate-500 max-w-xs mx-auto">Tap the green <strong>+</strong> button below to post the first free swap deal in this category.</p>
+          <button type="button" onclick="openPostSwapModal()" class="px-5 py-2.5 rounded-full green-btn text-white text-xs font-extrabold">
+            + Post Swap Deal
+          </button>
+        </div>
+      {% endfor %}
+    </section>
+
+  </div>
+
+  <!-- POST SWAP MODAL (OPENED BY CENTER GREEN + BUTTON) -->
+  <div id="postSwapModal" class="fixed inset-0 z-[70] hidden bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-black text-slate-900">List an Item to Swap (100% Free)</h2>
-          <p class="text-xs text-slate-500">State what device or item you have, what you want, and any cash top-up.</p>
+          <h2 class="text-base sm:text-lg font-black text-[#0B1B33]">Post a Free Swap Deal</h2>
+          <p class="text-xs text-slate-500">List what you have, what you want, and any cash top-up.</p>
         </div>
-        <button type="button" onclick="document.getElementById('postSwapCard').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-sm font-bold">✕</button>
+        <button type="button" onclick="closePostSwapModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-black text-sm">✕</button>
       </div>
 
       {% if user.is_authenticated %}
@@ -69,177 +523,214 @@
           {% csrf_token %}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Item You Have *</label>
-              <input type="text" name="have_item" required placeholder="e.g. iPhone 13 128GB Midnight" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+              <label class="block text-xs font-extrabold text-[#0B1B33] mb-1">Item You Have *</label>
+              <input type="text" name="have_item" required placeholder="e.g. 12 promax"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FB] border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-[#009B2F] focus:outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Item You Want *</label>
-              <input type="text" name="want_item" required placeholder="e.g. iPhone 14 or Samsung S23" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+              <label class="block text-xs font-extrabold text-[#0B1B33] mb-1">Item You Want *</label>
+              <input type="text" name="want_item" required placeholder="e.g. 16 pro"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FB] border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-[#009B2F] focus:outline-none" />
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Condition</label>
-              <select name="condition" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white">
+              <label class="block text-xs font-extrabold text-[#0B1B33] mb-1">Condition</label>
+              <select name="condition" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FB] border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-[#009B2F] focus:outline-none">
                 <option value="Foreign Used (Tokunbo)">Foreign Used (Tokunbo)</option>
                 <option value="Nigerian Used">Nigerian Used</option>
                 <option value="Brand New">Brand New</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Cash Arrangement</label>
-              <select name="topup_direction" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white">
+              <label class="block text-xs font-extrabold text-[#0B1B33] mb-1">Your Location</label>
+              <input type="text" name="location_text" placeholder="e.g. Iyana Ipaja Lagos"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FB] border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-[#009B2F] focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-extrabold text-[#0B1B33] mb-1">Cash Top-Up Terms</label>
+              <select name="topup_direction" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FB] border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-[#009B2F] focus:outline-none">
                 <option value="NONE">Direct Swap (No Cash)</option>
                 <option value="WILL_ADD">I Will Add Cash Top-Up</option>
-                <option value="NEED_TOPUP">Other Party Adds Cash</option>
+                <option value="NEED_TOPUP">Buyer Must Add Cash Top-Up</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Cash Top-Up (₦ Optional)</label>
-              <input type="text" name="topup_amount_ngn" placeholder="e.g. 80,000" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+              <label class="block text-xs font-extrabold text-[#0B1B33] mb-1">Top-Up Amount (₦ Optional)</label>
+              <input type="text" name="topup_amount_ngn" placeholder="e.g. 200000"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FB] border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-[#009B2F] focus:outline-none" />
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Location (State / Area)</label>
-              <input type="text" name="location_text" placeholder="e.g. Ikeja, Lagos" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Item Photo (Optional)</label>
-              <input type="file" name="item_image" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-700" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Details &amp; WhatsApp *</label>
-              <input type="text" name="details" required placeholder="Battery health, clean screen, WhatsApp..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm" />
-            </div>
+          <div>
+            <label class="block text-xs font-extrabold text-[#0B1B33] mb-1">Item Photo (Optional)</label>
+            <input type="file" name="item_image" accept="image/*"
+              class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-[#DCFCE7] file:text-[#008227]" />
           </div>
 
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-black">
+          <div>
+            <label class="block text-xs font-extrabold text-[#0B1B33] mb-1">Details &amp; Specs *</label>
+            <textarea name="details" rows="2" required placeholder="e.g. Clean screen 70% battery health no breaking"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7FB] border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-[#009B2F] focus:outline-none"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-full green-btn text-white text-sm font-extrabold">
             Publish Free Swap Deal
           </button>
         </form>
       {% else %}
-        <div class="p-4 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-between gap-3">
-          <p class="text-xs font-bold text-purple-950">Sign in to post your swap deal or send swap offers.</p>
-          <a href="{% url 'marketplace:login' %}" class="px-4 py-2 rounded-xl bg-purple-700 text-white text-xs font-black">Sign In</a>
+        <div class="p-4 rounded-2xl bg-[#ECFDF3] border border-[#A8ECB9] text-center space-y-3">
+          <p class="text-xs font-bold text-[#0F2A1A]">Sign in to post your item on the free Swap Community.</p>
+          <a href="{% url 'marketplace:login' %}" class="inline-block px-6 py-2.5 rounded-full green-btn text-white text-xs font-extrabold">Sign In Now</a>
         </div>
       {% endif %}
-    </section>
-
-    <!-- Search & Quick Filter Pills -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-3">
-      <form method="get" class="flex gap-2">
-        {% if active_filter != 'all' %}<input type="hidden" name="filter" value="{{ active_filter }}" />{% endif %}
-        <input type="text" name="q" value="{{ search_query }}" placeholder="Search swaps (e.g. iPhone 13, Samsung S23, MacBook, Ikeja)..."
-          class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-purple-600 focus:outline-none" />
-        <button type="submit" class="px-4 py-2 rounded-xl bg-purple-700 text-white text-xs font-black">Find</button>
-      </form>
-
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-        <a href="?filter=all{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap {% if active_filter == 'all' %}bg-purple-700 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">All Swaps</a>
-        <a href="?filter=direct{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap {% if active_filter == 'direct' %}bg-purple-700 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">Direct Swap</a>
-        <a href="?filter=iphone{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap {% if active_filter == 'iphone' %}bg-purple-700 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">iPhones</a>
-        <a href="?filter=samsung{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap {% if active_filter == 'samsung' %}bg-purple-700 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">Samsung</a>
-        <a href="?filter=laptop{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap {% if active_filter == 'laptop' %}bg-purple-700 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">Laptops</a>
-        <a href="?filter=car{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap {% if active_filter == 'car' %}bg-purple-700 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">Cars</a>
-      </div>
     </div>
+  </div>
 
-    <!-- Safe Meetup Note -->
-    <div class="rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs text-amber-950 font-semibold flex items-center gap-2">
-      <i data-lucide="shield-check" class="w-4 h-4 text-amber-700 shrink-0"></i>
-      <span>Safe Swap Tip: Always meet in public places (malls, banks, verified shops) and inspect IMEI, iCloud/Google lock, and battery health before swapping.</span>
-    </div>
+  <!-- 7. BOTTOM NAVIGATION BAR -->
+  <nav aria-label="Swap Bottom Navigation" class="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-[28px] bottom-nav-shadow border-t border-slate-100">
+    <div class="max-w-2xl mx-auto px-4 pt-2 pb-2.5 grid grid-cols-5 items-end">
 
-    <!-- Swap Feed -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {% for trade in trades %}
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3 shadow-2xs">
-          <div class="space-y-3">
-            <div class="flex gap-3">
-              {% if trade.item_image %}
-                <img src="{{ trade.item_image.url }}" alt="{{ trade.have_item }}" class="w-20 h-20 rounded-xl object-cover bg-slate-100 shrink-0 border border-slate-200" />
-              {% endif %}
-              <div class="min-w-0 flex-1 space-y-1">
-                <div class="text-xs font-black text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg inline-block">
-                  HAS: {{ trade.have_item }}
-                </div>
-                <div class="text-xs font-black text-purple-900 bg-purple-50 border border-purple-200 px-2.5 py-1 rounded-lg inline-block">
-                  WANTS: {{ trade.want_item }}
-                </div>
-              </div>
-            </div>
+      <!-- Home -->
+      <a href="{% url 'marketplace:home' %}" class="flex flex-col items-center gap-1 text-[#009B2F] relative pb-1">
+        <i data-lucide="home" class="w-6 h-6 fill-[#009B2F] text-[#009B2F]"></i>
+        <span class="text-[11px] font-extrabold leading-none">Home</span>
+        <span class="w-10 h-[3px] rounded-full bg-[#009B2F] absolute -bottom-1"></span>
+      </a>
 
-            <p class="text-[11px] text-slate-500 font-semibold">
-              <strong>{{ trade.owner.first_name|default:trade.owner.username }}</strong>
-              &bull; {{ trade.condition }}
-              {% if trade.location_text %} &bull; {{ trade.location_text }}{% endif %}
-              &bull; {{ trade.get_topup_direction_display }}{% if trade.topup_amount_ngn %} (₦{{ trade.topup_amount_ngn|floatformat:0 }}){% endif %}
-            </p>
+      <!-- Categories -->
+      <button type="button" onclick="scrollToCategories()" class="flex flex-col items-center gap-1 text-[#0B1B33] hover:text-[#009B2F] pb-1 transition">
+        <i data-lucide="layout-grid" class="w-6 h-6 stroke-[2]"></i>
+        <span class="text-[11px] font-bold leading-none">Categories</span>
+      </button>
 
-            <p class="text-xs sm:text-sm text-slate-700">{{ trade.details }}</p>
-
-            {% if trade.proposals.all %}
-              <div class="pl-3 border-l-2 border-purple-500 space-y-1.5">
-                <p class="text-[11px] font-black text-purple-900">Swap Offers ({{ trade.proposals.count }})</p>
-                {% for prop in trade.proposals.all %}
-                  <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-                    <p class="font-extrabold text-slate-900">{{ prop.proposer.first_name|default:prop.proposer.username }}: {{ prop.offered_item }}{% if prop.cash_difference_ngn > 0 %} (+₦{{ prop.cash_difference_ngn|floatformat:0 }}){% endif %}</p>
-                    <p class="text-slate-600 text-[11px]">{{ prop.message }}</p>
-                    {% if prop.contact_phone %}<p class="text-[11px] font-bold text-emerald-700">{{ prop.contact_phone }}</p>{% endif %}
-                  </div>
-                {% endfor %}
-              </div>
-            {% endif %}
-          </div>
-
-          <div class="pt-2 border-t border-slate-100">
-            {% if trade.owner == request.user %}
-              <form method="post" action="{% url 'swap:mark_swapped' trade.id %}">
-                {% csrf_token %}
-                <button type="submit" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-800 hover:text-emerald-900 text-xs font-extrabold">
-                  Mark as Swapped
-                </button>
-              </form>
-            {% elif user.is_authenticated %}
-              <details>
-                <summary class="cursor-pointer text-xs font-black text-purple-700 hover:text-purple-900 select-none">
-                  + Propose Swap
-                </summary>
-                <form method="post" action="{% url 'swap:propose_swap' trade.id %}" class="mt-2 space-y-2">
-                  {% csrf_token %}
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input type="text" name="offered_item" required placeholder="Your item to swap" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-                    <input type="text" name="cash_difference_ngn" placeholder="Cash top-up (₦ optional)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-                  </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input type="text" name="contact_phone" placeholder="WhatsApp / Phone" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-                    <input type="text" name="message" required placeholder="Condition &amp; meetup area..." class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-                  </div>
-                  <button type="submit" class="w-full py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-black">
-                    Send Swap Offer
-                  </button>
-                </form>
-              </details>
-            {% else %}
-              <a href="{% url 'marketplace:login' %}" class="text-xs font-extrabold text-purple-700 hover:underline">Sign in to propose a swap →</a>
-            {% endif %}
-          </div>
+      <!-- Center Big Green + Button -->
+      <button type="button" onclick="openPostSwapModal()" class="flex flex-col items-center -mt-7 group">
+        <div class="w-14 h-14 rounded-full green-btn text-white flex items-center justify-center ring-4 ring-white group-active:scale-95 transition">
+          <i data-lucide="plus" class="w-8 h-8 stroke-[2.8]"></i>
         </div>
-      {% empty %}
-        <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
-          <p class="text-sm font-black text-slate-900">No swap deals match right now</p>
-          <p class="text-xs text-slate-500">Click <strong>Post Swap</strong> above to list the first item for trading.</p>
-        </div>
-      {% endfor %}
-    </div>
+        <span class="text-[11px] font-extrabold text-[#0B1B33] mt-1 leading-none">Post Ad</span>
+      </button>
 
-  </main>
+      <!-- Messages -->
+      <a href="{% url 'marketplace:inbox' %}" class="flex flex-col items-center gap-1 text-[#0B1B33] hover:text-[#009B2F] pb-1 transition">
+        <i data-lucide="message-circle" class="w-6 h-6 stroke-[2]"></i>
+        <span class="text-[11px] font-bold leading-none">Messages</span>
+      </a>
+
+      <!-- Account -->
+      <a href="{% if user.is_authenticated %}{% url 'marketplace:dashboard' %}{% else %}{% url 'marketplace:login' %}{% endif %}" class="flex flex-col items-center gap-1 text-[#0B1B33] hover:text-[#009B2F] pb-1 transition">
+        <i data-lucide="settings" class="w-6 h-6 stroke-[2]"></i>
+        <span class="text-[11px] font-bold leading-none">Account</span>
+      </a>
+
+    </div>
+  </nav>
 
   <script>
-    if (window.lucide) lucide.createIcons();
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+
+    function showSwapToast(msg) {
+      const toast = document.getElementById('swapToast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function openPostSwapModal() {
+      document.getElementById('postSwapModal').classList.remove('hidden');
+    }
+
+    function closePostSwapModal() {
+      document.getElementById('postSwapModal').classList.add('hidden');
+    }
+
+    document.getElementById('postSwapModal').addEventListener('click', (e) => {
+      if (e.target.id === 'postSwapModal') closePostSwapModal();
+    });
+
+    function scrollToCategories() {
+      const strip = document.getElementById('swapCategoriesStrip');
+      if (strip) {
+        strip.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById('moreFiltersDrawer').classList.remove('hidden');
+      }
+    }
+
+    function toggleProposeForm(tradeId) {
+      const form = document.getElementById('proposeForm-' + tradeId);
+      if (form) {
+        form.classList.toggle('hidden');
+        if (!form.classList.contains('hidden')) {
+          form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    function openWhatsAppChat(rawPhone, itemName) {
+      let digits = (rawPhone || '').replace(/\D/g, '');
+      if (digits.startsWith('0') && digits.length === 11) {
+        digits = '234' + digits.slice(1);
+      }
+      const text = encodeURIComponent(`Hello, I saw your swap offer (${itemName}) on NaijaSale Swap Community.`);
+      window.open(`https://wa.me/${digits}?text=${text}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function shareSwapDeal(haveItem, wantItem) {
+      const url = window.location.href;
+      const text = `Swap Deal on NaijaSale: HAS ${haveItem} -> WANTS ${wantItem}`;
+      if (navigator.share) {
+        navigator.share({ title: 'NaijaSale Swap Community', text, url }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(`${text} - ${url}`).then(() => showSwapToast('Swap link copied!'));
+      } else {
+        showSwapToast('Copy link from your browser address bar');
+      }
+    }
+
+    // Local Save Toggle
+    const SAVE_KEY = 'naijasale_saved_swaps_v1';
+    function getSavedSwaps() {
+      try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); } catch { return []; }
+    }
+    function applySavedState() {
+      const saved = getSavedSwaps();
+      document.querySelectorAll('[data-swap-save]').forEach(btn => {
+        const id = btn.getAttribute('data-swap-save');
+        const isSaved = saved.includes(id);
+        const span = btn.querySelector('span');
+        const svg = btn.querySelector('svg');
+        if (isSaved) {
+          btn.classList.add('text-[#009B2F]');
+          if (span) span.textContent = 'Saved';
+          if (svg) svg.setAttribute('fill', '#009B2F');
+        } else {
+          btn.classList.remove('text-[#009B2F]');
+          if (span) span.textContent = 'Save';
+          if (svg) svg.setAttribute('fill', 'none');
+        }
+      });
+    }
+    function toggleSaveSwap(id, btn) {
+      let saved = getSavedSwaps();
+      if (saved.includes(id)) {
+        saved = saved.filter(item => item !== id);
+        showSwapToast('Removed from saved swaps');
+      } else {
+        saved.push(id);
+        showSwapToast('Saved swap deal!');
+      }
+      localStorage.setItem(SAVE_KEY, JSON.stringify(saved));
+      applySavedState();
+    }
+    applySavedState();
   </script>
 </body>
 </html>
