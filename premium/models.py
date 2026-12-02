@@ -164,3 +164,68 @@ class BuyerRequestOffer(models.Model):
 
     def __str__(self):
         return f"Offer by {self.seller.username} on {self.buyer_request.title}"
+
+
+class TradeInListing(models.Model):
+    STATUS_CHOICES = (
+        ("OPEN", "Open for Swap"),
+        ("SWAPPED", "Swapped"),
+        ("CLOSED", "Closed"),
+    )
+
+    TOPUP_CHOICES = (
+        ("NONE", "Direct Swap (No Cash)"),
+        ("WILL_ADD", "I Will Add Cash Top-Up"),
+        ("NEED_TOPUP", "Buyer Must Add Cash Top-Up"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="trade_in_listings",
+    )
+    have_item = models.CharField(max_length=140, help_text="Item you currently have")
+    want_item = models.CharField(max_length=140, help_text="Item you want in exchange")
+    condition = models.CharField(max_length=60, default="Foreign Used (Tokunbo)")
+    details = models.TextField(max_length=1000)
+    topup_direction = models.CharField(max_length=20, choices=TOPUP_CHOICES, default="NONE")
+    topup_amount_ngn = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    location_text = models.CharField(max_length=120, blank=True)
+    status = models.CharField(max_length=15, choices=STATUS_CHOICES, default="OPEN", db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Trade-In Listing"
+        verbose_name_plural = "Trade-In Listings"
+
+    def __str__(self):
+        return f"{self.have_item} -> {self.want_item} ({self.owner.username})"
+
+
+class TradeInProposal(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    trade_in = models.ForeignKey(
+        TradeInListing,
+        on_delete=models.CASCADE,
+        related_name="proposals",
+    )
+    proposer = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="submitted_trade_proposals",
+    )
+    offered_item = models.CharField(max_length=140)
+    cash_difference_ngn = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    message = models.TextField(max_length=600)
+    contact_phone = models.CharField(max_length=40, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Trade-In Proposal"
+        verbose_name_plural = "Trade-In Proposals"
+
+    def __str__(self):
+        return f"Swap proposal by {self.proposer.username} on {self.trade_in.have_item}"

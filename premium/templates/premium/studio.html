@@ -197,22 +197,29 @@
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
           <button id="tabBtnWriter" type="button" onclick="switchToolTab('writer')"
-            class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl emerald-cta text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition">
+            class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl emerald-cta text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition">
             <i data-lucide="wand-2" class="w-4 h-4"></i>
             <span>Write My Advert</span>
           </button>
 
           <button id="tabBtnSearch" type="button" onclick="switchToolTab('search')"
-            class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-2xs">
+            class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition shadow-2xs">
             <i data-lucide="search" class="w-4 h-4 text-slate-700"></i>
             <span>Smart Buyer Search</span>
           </button>
 
           <button id="tabBtnRequests" type="button" onclick="switchToolTab('requests')"
-            class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-2xs">
+            class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition shadow-2xs">
             <i data-lucide="hand-helping" class="w-4 h-4 text-emerald-700"></i>
             <span>Buyer Requests</span>
             <span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">{{ buyer_requests|length }}</span>
+          </button>
+
+          <button id="tabBtnTradein" type="button" onclick="switchToolTab('tradein')"
+            class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition shadow-2xs">
+            <i data-lucide="repeat" class="w-4 h-4 text-amber-600"></i>
+            <span>Trade-In / Swap</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">{{ trade_listings|length }}</span>
           </button>
         </div>
 
@@ -548,6 +555,172 @@
         </div>
       </section>
 
+      <!-- PANEL 4: TRADE-IN / SWAP MARKETPLACE -->
+      <section id="panelTradein" class="hidden writer-shell rounded-3xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-900">Trade-In &amp; Swap Marketplace</h2>
+            <p class="text-xs text-slate-500">Swap your phone, laptop, gadget, or car with another member—with or without cash top-up.</p>
+          </div>
+          <button type="button" onclick="document.getElementById('newTradeFormBox').classList.toggle('hidden')"
+            class="px-4 py-2 rounded-xl emerald-cta text-white text-xs font-extrabold flex items-center gap-1.5">
+            <i data-lucide="repeat" class="w-4 h-4"></i>
+            <span>Post Swap Deal</span>
+          </button>
+        </div>
+
+        <!-- Post New Trade-In Form -->
+        <form id="newTradeFormBox" method="post" action="{% url 'premium:create_trade_in' %}"
+          class="hidden rounded-2xl bg-white border border-amber-300 p-4 space-y-3 shadow-2xs">
+          {% csrf_token %}
+          <p class="text-xs font-extrabold text-amber-900 uppercase tracking-wider">New Trade-In / Swap Listing</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Item You Have *</label>
+              <input type="text" name="have_item" required placeholder="e.g. iPhone 12 Pro Max 256GB (89% BH)"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:border-emerald-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Item You Want in Exchange *</label>
+              <input type="text" name="want_item" required placeholder="e.g. iPhone 14 Pro or Samsung S23 Ultra"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:border-emerald-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Your Item Condition</label>
+              <select name="condition" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:border-emerald-600 focus:outline-none">
+                <option value="Foreign Used (Tokunbo)">Foreign Used (Tokunbo)</option>
+                <option value="Nigerian Used">Nigerian Used</option>
+                <option value="Brand New">Brand New</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Cash Top-Up Terms</label>
+              <select name="topup_direction" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:border-emerald-600 focus:outline-none">
+                <option value="NONE">Direct Swap (No Cash)</option>
+                <option value="WILL_ADD">I Will Add Cash Top-Up</option>
+                <option value="NEED_TOPUP">You Must Add Cash Top-Up</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Top-Up Amount (₦ Optional)</label>
+              <input type="text" name="topup_amount_ngn" placeholder="e.g. 120,000"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:border-emerald-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Your Location</label>
+              <input type="text" name="location_text" placeholder="e.g. Lekki Phase 1, Lagos"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:border-emerald-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Item Details &amp; Contact *</label>
+              <input type="text" name="details" required placeholder="Clean body, no repairs, WhatsApp..."
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:border-emerald-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <button type="submit" class="px-5 py-2.5 rounded-xl emerald-cta text-white text-xs font-extrabold">
+            Publish Swap Deal
+          </button>
+        </form>
+
+        <!-- Active Trade-In Listings -->
+        <div class="space-y-3">
+          {% for trade in trade_listings %}
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-900">
+                    HAS: {{ trade.have_item }}
+                  </span>
+                  <i data-lucide="arrow-right" class="w-4 h-4 text-amber-600"></i>
+                  <span class="px-2.5 py-0.5 rounded-lg bg-amber-50 border border-amber-300 text-xs font-extrabold text-amber-950">
+                    WANTS: {{ trade.want_item }}
+                  </span>
+                </div>
+
+                <p class="text-[11px] text-slate-500">
+                  <strong>{{ trade.owner.first_name|default:trade.owner.username }}</strong>
+                  &bull; {{ trade.condition }}
+                  {% if trade.location_text %} &bull; {{ trade.location_text }}{% endif %}
+                  &bull; {{ trade.get_topup_direction_display }}
+                  {% if trade.topup_amount_ngn %} (₦{{ trade.topup_amount_ngn|floatformat:0 }}){% endif %}
+                  &bull; {{ trade.created_at|timesince }} ago
+                </p>
+              </div>
+
+              {% if trade.owner == request.user %}
+                <form method="post" action="{% url 'premium:mark_trade_swapped' trade.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-800 hover:text-emerald-900 text-xs font-bold transition">
+                    Mark Swapped
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">{{ trade.details }}</p>
+
+            {% if trade.proposals.all %}
+            <div class="pl-3 border-l-2 border-emerald-500 space-y-2 pt-1">
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
+                Swap Proposals ({{ trade.proposals.count }})
+              </p>
+              {% for prop in trade.proposals.all %}
+              <div class="p-2.5 rounded-xl bg-emerald-50/50 border border-emerald-200 text-xs space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="font-extrabold text-slate-900">{{ prop.proposer.first_name|default:prop.proposer.username }} offers: {{ prop.offered_item }}</span>
+                  {% if prop.cash_difference_ngn > 0 %}
+                    <span class="font-extrabold text-amber-800">+ ₦{{ prop.cash_difference_ngn|floatformat:0 }} cash</span>
+                  {% endif %}
+                </div>
+                <p class="text-slate-700">{{ prop.message }}</p>
+                {% if prop.contact_phone %}
+                  <p class="text-[11px] font-bold text-emerald-700">WhatsApp / Phone: {{ prop.contact_phone }}</p>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if trade.owner != request.user %}
+            <details class="pt-1">
+              <summary class="cursor-pointer text-xs font-extrabold text-amber-700 hover:text-amber-900 select-none">
+                + Propose a Swap
+              </summary>
+              <form method="post" action="{% url 'premium:submit_trade_proposal' trade.id %}" class="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {% csrf_token %}
+                <input type="text" name="offered_item" required placeholder="Your Item to Swap"
+                  class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-emerald-600 focus:outline-none" />
+                <input type="text" name="cash_difference_ngn" placeholder="Cash Top-Up (₦ Optional)"
+                  class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-emerald-600 focus:outline-none" />
+                <input type="text" name="contact_phone" placeholder="WhatsApp / Phone"
+                  class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-emerald-600 focus:outline-none" />
+                <input type="text" name="message" required placeholder="Describe your item condition & meetup area..."
+                  class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-emerald-600 focus:outline-none" />
+                <button type="submit" class="py-2 px-3 rounded-xl emerald-cta text-white text-xs font-extrabold">
+                  Send Swap Proposal
+                </button>
+              </form>
+            </details>
+            {% endif %}
+          </div>
+          {% empty %}
+          <div class="p-8 rounded-2xl bg-white border border-slate-200 text-center space-y-1">
+            <p class="text-sm font-extrabold text-slate-900">No active trade-in listings yet</p>
+            <p class="text-xs text-slate-500">Click <strong>Post Swap Deal</strong> above to list the first item for exchange.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
       <!-- 4-PILLAR TRUST BAR -->
       <section class="rounded-2xl bg-white/95 border border-slate-200/80 px-4 py-3.5 shadow-2xs grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="flex items-center gap-2.5">
@@ -662,15 +835,17 @@
         writer: document.getElementById('panelWriter'),
         search: document.getElementById('panelSearch'),
         requests: document.getElementById('panelRequests'),
+        tradein: document.getElementById('panelTradein'),
       };
       const buttons = {
         writer: document.getElementById('tabBtnWriter'),
         search: document.getElementById('tabBtnSearch'),
         requests: document.getElementById('tabBtnRequests'),
+        tradein: document.getElementById('tabBtnTradein'),
       };
 
-      const activeCls = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl emerald-cta text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition";
-      const inactiveCls = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-2xs";
+      const activeCls = "flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl emerald-cta text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition";
+      const inactiveCls = "flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition shadow-2xs";
 
       Object.keys(panels).forEach(key => {
         if (key === tab) {
@@ -683,8 +858,9 @@
       });
     }
 
-    if (new URLSearchParams(window.location.search).get('tab') === 'requests') {
-      switchToolTab('requests');
+    const activeTabParam = new URLSearchParams(window.location.search).get('tab');
+    if (activeTabParam && ['writer', 'search', 'requests', 'tradein'].includes(activeTabParam)) {
+      switchToolTab(activeTabParam);
     }
 
     function updateCharCount() {

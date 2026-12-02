@@ -12,7 +12,15 @@ from marketplace.models import Category, SiteSetting
 from marketplace.models_wallet import UserWallet, WalletTransaction
 
 from .ai_engine import generate_advert_copy, search_and_recommend_listings
-from .models import AIUsageLog, BuyerRequest, BuyerRequestOffer, ProPlan, UserProMembership
+from .models import (
+    AIUsageLog,
+    BuyerRequest,
+    BuyerRequestOffer,
+    ProPlan,
+    TradeInListing,
+    TradeInProposal,
+    UserProMembership,
+)
 
 
 def _get_or_init_default_plans():
@@ -40,6 +48,7 @@ def pro_studio_view(request):
     - AI Advert Writer (for Sellers)
     - AI Shopping Assistant + Voice Search (for Buyers)
     - Buyer Request Board (Post needs & pitch Pro seller offers)
+    - Trade-In / Swap Marketplace (Swap items + optional cash top-up)
     """
     site_settings = SiteSetting.objects.first()
     plans = _get_or_init_default_plans()
@@ -52,6 +61,11 @@ def pro_studio_view(request):
         .prefetch_related("offers__seller")
         .filter(status="OPEN")[:25]
     )
+    trade_listings = (
+        TradeInListing.objects.select_related("owner")
+        .prefetch_related("proposals__proposer")
+        .filter(status="OPEN")[:25]
+    )
 
     context = {
         "site_settings": site_settings,
@@ -61,6 +75,7 @@ def pro_studio_view(request):
         "categories": categories,
         "recent_logs": recent_logs,
         "buyer_requests": buyer_requests,
+        "trade_listings": trade_listings,
     }
     return render(request, "premium/studio.html", context)
 
@@ -115,10 +130,6 @@ def subscribe_with_wallet_view(request, plan_id):
 @login_required
 @require_POST
 def api_ai_advert_writer(request):
-    """
-    AJAX endpoint for the AI Advert Writer.
-    Requires active Pro membership with at least 1 credit (staff/superusers can test freely).
-    """
     try:
         payload = json.loads(request.body.decode("utf-8"))
     except Exception:
@@ -192,10 +203,6 @@ def api_ai_advert_writer(request):
 @login_required
 @require_POST
 def api_ai_shopping_assistant(request):
-    """
-    AJAX endpoint for the AI Shopping Assistant & Voice Search.
-    Parses budget, location, and keywords from natural speech/text and returns matching live listings.
-    """
     try:
         payload = json.loads(request.body.decode("utf-8"))
     except Exception:
@@ -279,7 +286,6 @@ def api_ai_shopping_assistant(request):
 @login_required
 @require_POST
 def create_buyer_request_view(request):
-    """Allows any logged-in buyer to post what they want to buy and their max budget."""
     title = request.POST.get("title", "").strip()
     category_name = request.POST.get("category_name", "").strip()
     details = request.POST.get("details", "").strip()
@@ -312,7 +318,6 @@ def create_buyer_request_view(request):
 @login_required
 @require_POST
 def submit_request_offer_view(request, request_id):
-    """Allows Pro sellers to pitch an item and price directly on an open Buyer Request."""
     buyer_req = get_object_or_404(BuyerRequest, id=request_id, status="OPEN")
 
     if buyer_req.buyer == request.user:
@@ -355,9 +360,95 @@ def submit_request_offer_view(request, request_id):
 @login_required
 @require_POST
 def mark_request_fulfilled_view(request, request_id):
-    """Allows the buyer who posted a request to close it once fulfilled."""
     buyer_req = get_object_or_404(BuyerRequest, id=request_id, buyer=request.user)
     buyer_req.status = "FULFILLED"
     buyer_req.save(update_fields=["status"])
     messages.success(request, "Buyer request marked as Fulfilled and closed.")
     return redirect("/pro/?tab=requests")
+
+
+@login_required
+@require_POST
+def create_trade_in_view(request):
+    """Publishes a new Trade-In / Swap listing inside Pro Studio."""
+    have_item = request.POST.get("have_item", "").strip()
+    want_item = request.POST.get("want_item", "").strip()
+    condition = request.POST.get("condition", "Foreign Used (Tokunbo)").strip()
+    details = request.POST.get("details", "").strip()
+    topup_direction = request.POST.get("topup_direction", "NONE").strip()
+    location_text = request.POST.get("location_text", "").strip()
+    raw_topup = request.POST.get("topup_amount_ngn", "").replace(",", "").strip()
+
+    if len(have_item) < 3 or len(want_item) < 3:
+        messages.error(request, "Please specify both the item you have and the item you want in exchange.")
+        return redirect("/pro/?tab=tradein")
+
+    if topup_direction not in ("NONE", "WILL_ADD", "NEED_TOPUP"):
+        topup_direction = "NONE"
+
+    topup_val = None
+    if raw_topup and topup_direction != "NONE":
+        try:
+            topup_val = Decimal(raw_topup)
+        except Exception:
+            topup_val = None
+
+    TradeInListing.objects.create(
+        owner=request.user,
+        have_item=have_item[:140],
+        want_item=want_item[:140],
+        condition=condition[:60],
+        details=(details or f"Clean {have_item} available for swap.")[:1000],
+        topup_direction=topup_direction,
+        topup_amount_ngn=topup_val,
+        location_text=location_text[:120],
+    )
+    messages.success(request, "Your Trade-In / Swap listing is now live!")
+    return redirect("/pro/?tab=tradein")
+
+
+@login_required
+@require_POST
+def submit_trade_proposal_view(request, trade_id):
+    """Allows a user to propose a swap on an open Trade-In listing."""
+    trade_obj = get_object_or_404(TradeInListing, id=trade_id, status="OPEN")
+
+    if trade_obj.owner == request.user:
+        messages.error(request, "You cannot submit a swap proposal on your own Trade-In listing.")
+        return redirect("/pro/?tab=tradein")
+
+    offered_item = request.POST.get("offered_item", "").strip()
+    message_text = request.POST.get("message", "").strip()
+    contact_phone = request.POST.get("contact_phone", "").strip()
+    raw_cash = request.POST.get("cash_difference_ngn", "0").replace(",", "").strip()
+
+    if len(offered_item) < 3 or len(message_text) < 4:
+        messages.error(request, "Please enter the item you are offering and a brief condition note.")
+        return redirect("/pro/?tab=tradein")
+
+    try:
+        cash_diff = Decimal(raw_cash or "0")
+    except Exception:
+        cash_diff = Decimal("0.00")
+
+    TradeInProposal.objects.create(
+        trade_in=trade_obj,
+        proposer=request.user,
+        offered_item=offered_item[:140],
+        cash_difference_ngn=cash_diff,
+        message=message_text[:600],
+        contact_phone=contact_phone[:40],
+    )
+    messages.success(request, f"Your swap proposal was sent to {trade_obj.owner.username}!")
+    return redirect("/pro/?tab=tradein")
+
+
+@login_required
+@require_POST
+def mark_trade_swapped_view(request, trade_id):
+    """Marks a Trade-In listing as completed/swapped."""
+    trade_obj = get_object_or_404(TradeInListing, id=trade_id, owner=request.user)
+    trade_obj.status = "SWAPPED"
+    trade_obj.save(update_fields=["status"])
+    messages.success(request, "Trade-In listing marked as Swapped!")
+    return redirect("/pro/?tab=tradein")

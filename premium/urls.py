@@ -11,4 +11,7 @@ urlpatterns = [
     path("requests/create/", views.create_buyer_request_view, name="create_buyer_request"),
     path("requests/<uuid:request_id>/offer/", views.submit_request_offer_view, name="submit_request_offer"),
     path("requests/<uuid:request_id>/fulfill/", views.mark_request_fulfilled_view, name="mark_request_fulfilled"),
+    path("trade-in/create/", views.create_trade_in_view, name="create_trade_in"),
+    path("trade-in/<uuid:trade_id>/propose/", views.submit_trade_proposal_view, name="submit_trade_proposal"),
+    path("trade-in/<uuid:trade_id>/swapped/", views.mark_trade_swapped_view, name="mark_trade_swapped"),
 ]

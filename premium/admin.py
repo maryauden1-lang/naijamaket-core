@@ -1,5 +1,13 @@
 from django.contrib import admin
-from .models import AIUsageLog, BuyerRequest, BuyerRequestOffer, ProPlan, UserProMembership
+from .models import (
+    AIUsageLog,
+    BuyerRequest,
+    BuyerRequestOffer,
+    ProPlan,
+    TradeInListing,
+    TradeInProposal,
+    UserProMembership,
+)
 
 
 @admin.register(ProPlan)
@@ -35,3 +43,17 @@ class BuyerRequestOfferAdmin(admin.ModelAdmin):
     list_display = ("buyer_request", "seller", "offer_price_ngn", "contact_phone", "created_at")
     list_filter = ("created_at",)
     search_fields = ("buyer_request__title", "seller__username", "message")
+
+
+@admin.register(TradeInListing)
+class TradeInListingAdmin(admin.ModelAdmin):
+    list_display = ("have_item", "want_item", "owner", "topup_direction", "topup_amount_ngn", "status", "created_at")
+    list_filter = ("status", "topup_direction", "created_at")
+    search_fields = ("have_item", "want_item", "details", "location_text", "owner__username")
+
+
+@admin.register(TradeInProposal)
+class TradeInProposalAdmin(admin.ModelAdmin):
+    list_display = ("trade_in", "proposer", "offered_item", "cash_difference_ngn", "contact_phone", "created_at")
+    list_filter = ("created_at",)
+    search_fields = ("trade_in__have_item", "proposer__username", "offered_item")
