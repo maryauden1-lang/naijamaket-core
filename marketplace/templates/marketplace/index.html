@@ -374,6 +374,13 @@
       <path d="M23 40v8h18v-8" fill="#FFE6A0"/>
       <path d="M27 19h10" stroke="#FFF4C7" stroke-width="3" stroke-linecap="round"/>
     </symbol>
+
+    <!-- 19. GENERIC CATEGORY FALLBACK (NEVER SHOWS ALL FEED ICON) -->
+    <symbol id="cat-default-v2" viewBox="0 0 64 64">
+      <path d="M10 14a6 6 0 0 1 6-6h18l22 22-22 22-24-24V14z" fill="url(#ns-p-v2)"/>
+      <circle cx="21" cy="19" r="4" fill="#F3E8FF"/>
+      <path d="M27 33l10 10M33 27l10 10" stroke="white" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
   </svg>
 
   <!-- ADD TO HOME SCREEN MODAL -->
@@ -864,7 +871,7 @@
       {% for cat in categories %}
       <a href="?category={{ cat.slug }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_state %}&state={{ selected_state }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if selected_sort and selected_sort != 'recommended' %}&sort={{ selected_sort }}{% endif %}" class="flex flex-col items-center text-center p-1.5 rounded-xl transition-all duration-150 active:scale-95 group">
         <div class="w-13 h-13 rounded-2xl flex items-center justify-center p-2 overflow-hidden transition-all {% if selected_category == cat.slug %}bg-purple-100 shadow-md ring-2 ring-purple-600/40{% else %}bg-purple-50/70 border border-purple-100/80 group-hover:bg-purple-100{% endif %}">
-          <svg class="w-9 h-9 ns-cat-svg" data-slug="{{ cat.slug|lower }}" data-name="{{ cat.name|lower }}" viewBox="0 0 64 64" aria-hidden="true"><use href="#cat-feed-v2"></use></svg>
+          <svg class="w-9 h-9 ns-cat-svg" data-slug="{{ cat.slug|lower }}" data-name="{{ cat.name|lower }}" viewBox="0 0 64 64" aria-hidden="true"><use href="#cat-default-v2"></use></svg>
         </div>
         <span class="mt-1.5 text-[10.5px] font-bold {% if selected_category == cat.slug %}text-purple-700{% else %}text-slate-700 group-hover:text-purple-700{% endif %} line-clamp-2 w-full leading-tight">
           {{ cat.name }}
@@ -891,7 +898,7 @@
             <a href="?category={{ cat.slug }}{% if selected_state %}&state={{ selected_state }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if selected_sort and selected_sort != 'recommended' %}&sort={{ selected_sort }}{% endif %}" class="w-full flex items-center justify-between p-2.5 rounded-2xl hover:bg-purple-50/70 transition-all text-left {% if selected_category == cat.slug %}bg-purple-50 border border-purple-500/30{% endif %}">
               <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-xl bg-purple-50/80 flex items-center justify-center shrink-0 overflow-hidden border border-purple-100 group-hover:border-purple-300 p-1">
-                  <svg class="w-6 h-6 ns-cat-svg" data-slug="{{ cat.slug|lower }}" data-name="{{ cat.name|lower }}" viewBox="0 0 64 64" aria-hidden="true"><use href="#cat-feed-v2"></use></svg>
+                  <svg class="w-6 h-6 ns-cat-svg" data-slug="{{ cat.slug|lower }}" data-name="{{ cat.name|lower }}" viewBox="0 0 64 64" aria-hidden="true"><use href="#cat-default-v2"></use></svg>
                 </div>
 
                 <div>
@@ -1339,44 +1346,61 @@
     (() => {
       const categoryIcons = {
         "gadgets": "cat-gadgets-v2",
+        "gadget": "cat-gadgets-v2",
+        "accessories": "cat-gadgets-v2",
         "vehicles": "cat-vehicles-v2",
         "vehicle": "cat-vehicles-v2",
         "cars": "cat-vehicles-v2",
+        "cars-vehicles": "cat-vehicles-v2",
         "property": "cat-property-v2",
+        "properties": "cat-property-v2",
         "real-estate": "cat-property-v2",
         "mobile-phones": "cat-mobile-v2",
         "phones": "cat-mobile-v2",
+        "phones-tablets": "cat-mobile-v2",
         "mobile-phones-tablets": "cat-mobile-v2",
+        "mobile-phones-and-tablets": "cat-mobile-v2",
         "electronics": "cat-electronics-v2",
+        "electronic": "cat-electronics-v2",
         "home-furniture": "cat-home-v2",
         "home-furniture-appliances": "cat-home-v2",
+        "home-furniture-and-appliances": "cat-home-v2",
         "furniture": "cat-home-v2",
         "appliances": "cat-home-v2",
         "health-beauty": "cat-beauty-v2",
+        "health-and-beauty": "cat-beauty-v2",
         "health-beauty-products": "cat-beauty-v2",
         "beauty": "cat-beauty-v2",
         "fashion": "cat-fashion-v2",
+        "clothing": "cat-fashion-v2",
         "sports-arts-outdoors": "cat-sports-v2",
+        "sports-arts-and-outdoors": "cat-sports-v2",
         "sports": "cat-sports-v2",
         "seeking-work-cvs": "cat-cv-v2",
         "seeking-work": "cat-cv-v2",
         "cv": "cat-cv-v2",
         "cvs": "cat-cv-v2",
         "services": "cat-services-v2",
+        "service": "cat-services-v2",
         "jobs": "cat-jobs-v2",
+        "job": "cat-jobs-v2",
         "babies-kids": "cat-kids-v2",
         "babies-and-kids": "cat-kids-v2",
         "kids": "cat-kids-v2",
         "agriculture-food": "cat-agriculture-v2",
+        "agriculture-and-food": "cat-agriculture-v2",
         "agriculture": "cat-agriculture-v2",
         "food": "cat-agriculture-v2",
         "commercial-equipment": "cat-equipment-v2",
+        "commercial-equipment-tools": "cat-equipment-v2",
         "commercial-equipment-machinery": "cat-equipment-v2",
         "equipment": "cat-equipment-v2",
         "animals-pets": "cat-pets-v2",
+        "animals-and-pets": "cat-pets-v2",
         "pets": "cat-pets-v2",
         "animals": "cat-pets-v2",
         "repair-construction": "cat-construction-v2",
+        "repair-and-construction": "cat-construction-v2",
         "repair": "cat-construction-v2",
         "construction": "cat-construction-v2"
       };
@@ -1387,40 +1411,58 @@
         "gadgets": "cat-gadgets-v2",
         "vehicles": "cat-vehicles-v2",
         "property": "cat-property-v2",
+        "properties": "cat-property-v2",
+        "mobile phones": "cat-mobile-v2",
         "mobile phones & tablets": "cat-mobile-v2",
         "mobile phones and tablets": "cat-mobile-v2",
         "electronics": "cat-electronics-v2",
+        "home & furniture": "cat-home-v2",
         "home, furniture & appliances": "cat-home-v2",
+        "home furniture & appliances": "cat-home-v2",
         "home furniture appliances": "cat-home-v2",
         "health & beauty": "cat-beauty-v2",
+        "health and beauty": "cat-beauty-v2",
         "fashion": "cat-fashion-v2",
         "sports, arts & outdoors": "cat-sports-v2",
+        "sports arts & outdoors": "cat-sports-v2",
         "seeking work cvs": "cat-cv-v2",
         "seeking work & cvs": "cat-cv-v2",
+        "seeking work / cvs": "cat-cv-v2",
         "services": "cat-services-v2",
         "jobs": "cat-jobs-v2",
         "babies & kids": "cat-kids-v2",
+        "babies and kids": "cat-kids-v2",
         "agriculture & food": "cat-agriculture-v2",
+        "agriculture and food": "cat-agriculture-v2",
         "commercial equipment": "cat-equipment-v2",
+        "commercial equipment & tools": "cat-equipment-v2",
         "animals & pets": "cat-pets-v2",
-        "repair & construction": "cat-construction-v2"
+        "animals and pets": "cat-pets-v2",
+        "repair & construction": "cat-construction-v2",
+        "repair and construction": "cat-construction-v2"
       };
+
+      function normalizeLabel(str) {
+        return (str || "")
+          .replace(/&amp;/g, "&")
+          .replace(/\s+/g, " ")
+          .toLowerCase()
+          .trim();
+      }
 
       function updateCategoryIcons() {
         document.querySelectorAll(".ns-cat-svg").forEach(svg => {
-          const slug = (svg.dataset.slug || "")
-            .toLowerCase().trim();
+          const slug = normalizeLabel(svg.dataset.slug);
+          const name = normalizeLabel(svg.dataset.name);
 
-          const name = (svg.dataset.name || "")
-            .toLowerCase().trim();
+          let icon = categoryIcons[slug] || nameIcons[name];
 
-          const icon =
-            categoryIcons[slug] ||
-            nameIcons[name] ||
-            "cat-feed-v2";
+          if (!icon) {
+            console.warn("Unmapped category icon slug/name:", { slug, name });
+            icon = "cat-default-v2";
+          }
 
           const use = svg.querySelector("use");
-
           if (use) {
             use.setAttribute("href", `#${icon}`);
             use.setAttributeNS(
@@ -1433,10 +1475,7 @@
       }
 
       if (document.readyState === "loading") {
-        document.addEventListener(
-          "DOMContentLoaded",
-          updateCategoryIcons
-        );
+        document.addEventListener("DOMContentLoaded", updateCategoryIcons);
       } else {
         updateCategoryIcons();
       }
