@@ -150,11 +150,6 @@
       .swap-arrows-orbit { animation: none; }
     }
 
-
-    /* ============================================================
-       NAIJASALE — PREMIUM MARKETPLACE VISUAL REFINEMENT
-       Visual-only layer: existing Django logic, links and scripts stay intact.
-       ============================================================ */
     :root {
       --ns-ink: #172033;
       --ns-muted: #718096;
@@ -177,7 +172,6 @@
     a, button { -webkit-tap-highlight-color: transparent; }
     button, a { touch-action: manipulation; }
 
-    /* Clean, elevated sticky navigation */
     body > header {
       background: rgba(255,255,255,.94) !important;
       border-bottom: 1px solid rgba(226,229,238,.9) !important;
@@ -191,7 +185,6 @@
     }
     body > header a, body > header button { transition: color .18s ease, background .18s ease, transform .18s ease; }
 
-    /* Refined search / hero area */
     .jiji-purple-canvas {
       background:
         radial-gradient(ellipse at 85% 5%, rgba(255,255,255,.16), transparent 35%),
@@ -207,7 +200,6 @@
       box-shadow: 0 0 0 4px rgba(255,255,255,.24), 0 5px 16px rgba(28,20,76,.12);
     }
 
-    /* Make the mobile category browser feel like a designed component */
     section[aria-label="Mobile Categories"] {
       background: #fff !important;
       border-bottom: 1px solid var(--ns-line) !important;
@@ -217,158 +209,93 @@
     }
     section[aria-label="Mobile Categories"] > div:first-child h2 {
       font-size: 11px;
-      letter-spacing: .105em;
-      color: #667085;
-    }
-    section[aria-label="Mobile Categories"] .grid {
-      gap: 9px 7px !important;
+      font-weight: 800;
+      letter-spacing: .08em;
+      color: var(--ns-muted);
     }
     section[aria-label="Mobile Categories"] .grid > a {
-      min-width: 0;
-      padding: 8px 3px 7px !important;
-      border: 1px solid transparent;
+      border-radius: 16px;
+      padding: 6px 4px !important;
+      transition: transform .18s ease, background .18s ease;
+    }
+    section[aria-label="Mobile Categories"] .grid > a:active { transform: scale(.96); }
+    section[aria-label="Mobile Categories"] .grid > a > div:first-child {
+      width: 54px;
+      height: 54px;
       border-radius: 17px !important;
+      border: 1px solid #eceef5 !important;
+      box-shadow: 0 4px 12px rgba(24,32,56,.05);
     }
-    section[aria-label="Mobile Categories"] .grid > a:active {
-      background: #f7f5ff;
-      border-color: #e8e1ff;
-    }
-    section[aria-label="Mobile Categories"] .grid > a > div {
-      width: 54px !important;
-      height: 54px !important;
-      padding: 9px !important;
-      border-radius: 17px !important;
-      background: linear-gradient(145deg, #faf9ff, #f1edff) !important;
-      border: 1px solid #ebe6ff !important;
-      box-shadow: inset 0 1px 0 #fff, 0 3px 9px rgba(72,52,145,.055);
-    }
-    section[aria-label="Mobile Categories"] .grid > a:first-child > div {
-      background: linear-gradient(145deg, #7455e8, #5134c1) !important;
-      border-color: transparent !important;
-      box-shadow: 0 6px 14px rgba(88,61,198,.2) !important;
-    }
-    section[aria-label="Mobile Categories"] .grid > a > div svg {
-      width: 37px !important;
-      height: 37px !important;
-    }
-    section[aria-label="Mobile Categories"] .grid > a > span {
-      margin-top: 7px !important;
-      font-size: 10px !important;
-      font-weight: 750 !important;
+    section[aria-label="Mobile Categories"] .grid > a span {
+      margin-top: 6px !important;
+      font-size: 10.5px !important;
+      font-weight: 700 !important;
+      color: #263148 !important;
       line-height: 1.25 !important;
-      color: #475467 !important;
-      min-height: 25px;
     }
 
-    /* Desktop category rail */
-    #listings-section aside[aria-label="Market Categories"] {
-      border: 1px solid #e9eaf2 !important;
-      border-radius: 22px !important;
-      box-shadow: 0 8px 28px rgba(26,35,66,.045) !important;
-      padding: 13px !important;
-      background: #fff;
+    aside[aria-label="Market Categories"] {
+      border-radius: var(--ns-radius) !important;
+      border: 1px solid var(--ns-line) !important;
+      box-shadow: 0 10px 28px rgba(24,32,56,.045) !important;
     }
-    #listings-section aside[aria-label="Market Categories"] nav > div > a {
+    aside[aria-label="Market Categories"] nav a {
       border-radius: 14px !important;
-      padding: 10px !important;
+      transition: background .16s ease, transform .16s ease, border-color .16s ease;
     }
-    #listings-section aside[aria-label="Market Categories"] nav > div > a:hover {
-      background: #f7f5ff !important;
+    aside[aria-label="Market Categories"] nav a:hover {
+      background: #f5f3ff !important;
+      transform: translateX(2px);
     }
 
-    /* Main listing canvas and product cards */
-    #listings-section { padding-top: 22px !important; }
-    #listings-section > .grid { gap: 22px !important; }
-    #listings-section #listings-section,
-    #listings-section [id="listings-section"] { scroll-margin-top: 110px; }
-    #listings-section .grid.grid-cols-2.lg\:grid-cols-3 {
-      gap: 13px !important;
-    }
-    #listings-section .grid.grid-cols-2.lg\:grid-cols-3 > div:not(.col-span-full) {
-      border: 1px solid #e9eaf1 !important;
+    form[action*="marketplace:home"] {
       border-radius: 18px !important;
-      background: #fff !important;
-      box-shadow: 0 3px 12px rgba(27,35,58,.035);
-      overflow: hidden;
-      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+      border: 1px solid var(--ns-line) !important;
+      box-shadow: 0 6px 20px rgba(24,32,56,.035) !important;
     }
-    #listings-section .grid.grid-cols-2.lg\:grid-cols-3 > div:not(.col-span-full):hover {
-      transform: translateY(-3px);
-      border-color: #d8d0fa !important;
-      box-shadow: 0 13px 30px rgba(42,35,88,.095) !important;
+    form[action*="marketplace:home"] input[type="number"],
+    form[action*="marketplace:home"] select {
+      border-radius: 12px !important;
+      border-color: #e4e7f0 !important;
     }
-    #listings-section .grid.grid-cols-2.lg\:grid-cols-3 > div:not(.col-span-full) h3 {
-      color: #263044;
-      letter-spacing: -.018em;
+    form[action*="marketplace:home"] button[type="submit"] {
+      border-radius: 12px !important;
+      background: var(--ns-brand) !important;
+      box-shadow: 0 4px 12px rgba(98,65,217,.22);
     }
-    #listings-section .grid.grid-cols-2.lg\:grid-cols-3 > div:not(.col-span-full) p.text-sm,
-    #listings-section .grid.grid-cols-2.lg\:grid-cols-3 > div:not(.col-span-full) p.sm\:text-base {
-      color: #1d2638 !important;
+    form[action*="marketplace:home"] button[type="submit"]:hover { background: var(--ns-brand-dark) !important; }
+
+    #listings-section .grid > div {
+      border-radius: 18px !important;
+      border: 1px solid #eceef5 !important;
+      box-shadow: 0 6px 20px rgba(24,32,56,.04) !important;
+      transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, border-color .22s ease;
+    }
+    @media (hover: hover) {
+      #listings-section .grid > div:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 34px rgba(24,32,56,.085) !important;
+        border-color: #d7d2f5 !important;
+      }
+    }
+    #listings-section .grid > div .aspect-square { background: #f1f3f8 !important; }
+    #listings-section .grid > div h3 { color: var(--ns-ink) !important; line-height: 1.35 !important; }
+    #listings-section .grid > div p.font-black { color: #111827 !important; letter-spacing: -0.02em; }
+
+    #recentlyViewedSection {
+      border-radius: 18px !important;
+      border: 1px solid var(--ns-line) !important;
+      box-shadow: 0 8px 24px rgba(24,32,56,.04) !important;
     }
 
-    /* Swap feature: elegant, not overly loud */
-    .swap-3d-banner {
-      border: 1px solid #d8eee0 !important;
-      border-radius: 19px !important;
-      background:
-        radial-gradient(circle at 92% 50%, rgba(34,197,94,.12), transparent 42%),
-        linear-gradient(105deg, #fff 0%, #f8fcf9 62%, #effaf2 100%) !important;
-      box-shadow: 0 5px 18px rgba(30,100,59,.055) !important;
-    }
-    .swap-3d-banner:hover {
-      border-color: #a9dfba !important;
-      box-shadow: 0 10px 24px rgba(30,100,59,.09) !important;
-    }
-    .swap-3d-chevron-btn {
-      background: linear-gradient(145deg, #25b96b, #16834d) !important;
-      box-shadow: 0 5px 12px rgba(22,131,77,.2) !important;
-    }
-
-    /* Buttons: consistent premium geometry */
-    .sell-btn-orange {
-      background: linear-gradient(135deg, #ff9a36, #f07819) !important;
-      box-shadow: 0 5px 13px rgba(224,112,24,.2) !important;
-    }
-    .sell-btn-orange:hover { background: linear-gradient(135deg, #f58b28, #df6810) !important; }
-
-    /* Footer and mobile dock */
-    body > footer { background: #171b2b !important; }
     nav[aria-label="Mobile Navigation"] {
-      padding: 9px 15px calc(9px + env(safe-area-inset-bottom)) !important;
-      min-height: 67px;
-      background: rgba(255,255,255,.96) !important;
-      border-top: 1px solid #e7e9f0 !important;
-      box-shadow: 0 -7px 24px rgba(22,30,54,.065) !important;
+      background: rgba(255,255,255,.95) !important;
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid #e6e8f0 !important;
+      box-shadow: 0 -8px 28px rgba(24,32,56,.07) !important;
+      padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
     }
-    nav[aria-label="Mobile Navigation"] > a { min-width: 42px; }
-    nav[aria-label="Mobile Navigation"] > a:not(:nth-child(3)) svg { width: 21px; height: 21px; }
-    nav[aria-label="Mobile Navigation"] > a:nth-child(3) { margin-top: -17px !important; }
-    nav[aria-label="Mobile Navigation"] > a:nth-child(3) > div {
-      width: 45px !important;
-      height: 45px !important;
-      border: 4px solid #fff;
-      box-shadow: 0 4px 13px rgba(224,112,24,.22) !important;
-    }
-
-    /* Reduce motion for visitors who request it */
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-    }
-    @media (max-width: 640px) {
-      #listings-section { padding-top: 15px !important; }
-      #listings-section > .grid { gap: 14px !important; }
-      #listings-section .grid.grid-cols-2.lg\:grid-cols-3 { gap: 9px !important; }
-      #listings-section .grid.grid-cols-2.lg\:grid-cols-3 > div:not(.col-span-full) { border-radius: 15px !important; }
-      #listings-section .grid.grid-cols-2.lg\:grid-cols-3 > div:not(.col-span-full) .p-2\.5 { padding: 9px !important; }
-      section[aria-label="Mobile Categories"] .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-    @media (min-width: 1024px) {
-      #listings-section .grid.grid-cols-2.lg\:grid-cols-3 { gap: 17px !important; }
-    }
-
   </style>
 </head>
 <body class="text-slate-900 antialiased min-h-screen flex flex-col pb-24 sm:pb-0 selection:bg-purple-600 selection:text-white relative">
@@ -595,7 +522,7 @@
       <path d="M27 19h10" stroke="#FFF4C7" stroke-width="3" stroke-linecap="round"/>
     </symbol>
 
-    <!-- 19. GENERIC CATEGORY FALLBACK (NEVER SHOWS ALL FEED ICON) -->
+    <!-- 19. GENERIC CATEGORY FALLBACK -->
     <symbol id="cat-default-v2" viewBox="0 0 64 64">
       <path d="M10 14a6 6 0 0 1 6-6h18l22 22-22 22-24-24V14z" fill="url(#ns-p-v2)"/>
       <circle cx="21" cy="19" r="4" fill="#F3E8FF"/>
@@ -1090,8 +1017,12 @@
 
       {% for cat in categories %}
       <a href="?category={{ cat.slug }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_state %}&state={{ selected_state }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if selected_sort and selected_sort != 'recommended' %}&sort={{ selected_sort }}{% endif %}" class="flex flex-col items-center text-center p-1.5 rounded-xl transition-all duration-150 active:scale-95 group">
-        <div class="w-13 h-13 rounded-2xl flex items-center justify-center p-2 overflow-hidden transition-all {% if selected_category == cat.slug %}bg-purple-100 shadow-md ring-2 ring-purple-600/40{% else %}bg-purple-50/70 border border-purple-100/80 group-hover:bg-purple-100{% endif %}">
-          <svg class="w-9 h-9 ns-cat-svg" data-slug="{{ cat.slug|lower }}" data-name="{{ cat.name|lower }}" viewBox="0 0 64 64" aria-hidden="true"><use href="#cat-default-v2"></use></svg>
+        <div class="w-13 h-13 rounded-2xl flex items-center justify-center p-1.5 overflow-hidden transition-all {% if selected_category == cat.slug %}bg-purple-100 shadow-md ring-2 ring-purple-600/40{% else %}bg-purple-50/70 border border-purple-100/80 group-hover:bg-purple-100{% endif %}">
+          {% if cat.icon %}
+            <img src="{{ cat.icon.url }}" alt="{{ cat.name }}" loading="lazy" class="w-full h-full object-contain">
+          {% else %}
+            <svg class="w-9 h-9 ns-cat-svg" data-slug="{{ cat.slug|lower }}" data-name="{{ cat.name|lower }}" viewBox="0 0 64 64" aria-hidden="true"><use href="#cat-default-v2"></use></svg>
+          {% endif %}
         </div>
         <span class="mt-1.5 text-[10.5px] font-bold {% if selected_category == cat.slug %}text-purple-700{% else %}text-slate-700 group-hover:text-purple-700{% endif %} line-clamp-2 w-full leading-tight">
           {{ cat.name }}
@@ -1118,7 +1049,11 @@
             <a href="?category={{ cat.slug }}{% if selected_state %}&state={{ selected_state }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if selected_sort and selected_sort != 'recommended' %}&sort={{ selected_sort }}{% endif %}" class="w-full flex items-center justify-between p-2.5 rounded-2xl hover:bg-purple-50/70 transition-all text-left {% if selected_category == cat.slug %}bg-purple-50 border border-purple-500/30{% endif %}">
               <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-xl bg-purple-50/80 flex items-center justify-center shrink-0 overflow-hidden border border-purple-100 group-hover:border-purple-300 p-1">
-                  <svg class="w-6 h-6 ns-cat-svg" data-slug="{{ cat.slug|lower }}" data-name="{{ cat.name|lower }}" viewBox="0 0 64 64" aria-hidden="true"><use href="#cat-default-v2"></use></svg>
+                  {% if cat.icon %}
+                    <img src="{{ cat.icon.url }}" alt="{{ cat.name }}" loading="lazy" class="w-full h-full object-contain">
+                  {% else %}
+                    <svg class="w-6 h-6 ns-cat-svg" data-slug="{{ cat.slug|lower }}" data-name="{{ cat.name|lower }}" viewBox="0 0 64 64" aria-hidden="true"><use href="#cat-default-v2"></use></svg>
+                  {% endif %}
                 </div>
 
                 <div>
@@ -2054,171 +1989,182 @@
       } catch (e) {}
     })();
 
-    {% if user.is_authenticated %}
-    let globalAudioCtx = null;
-    function getAudioContext() {
-      if (!globalAudioCtx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) globalAudioCtx = new AudioCtx();
+    // Safe JS config so raw preview never triggers SyntaxError on Django tags
+    const NS_CONFIG = {
+      isAuthenticated: "{{ user.is_authenticated|yesno:'true,false' }}" === "true",
+      csrfToken: "{{ csrf_token }}",
+      markNotificationsReadUrl: "{% url 'marketplace:mark_notifications_read' %}",
+      unreadCountApiUrl: "{% url 'marketplace:unread_count_api' %}",
+      inboxUrl: "{% url 'marketplace:inbox' %}",
+      initialUnreadMessages: parseInt("{{ unread_messages_count|default:0 }}", 10) || 0,
+      initialUnreadNotifs: parseInt("{{ unread_notif_count|default:0 }}", 10) || 0
+    };
+
+    if (NS_CONFIG.isAuthenticated) {
+      let globalAudioCtx = null;
+      function getAudioContext() {
+        if (!globalAudioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) globalAudioCtx = new AudioCtx();
+        }
+        if (globalAudioCtx && globalAudioCtx.state === 'suspended') {
+          globalAudioCtx.resume().catch(() => {});
+        }
+        return globalAudioCtx;
       }
-      if (globalAudioCtx && globalAudioCtx.state === 'suspended') {
-        globalAudioCtx.resume().catch(() => {});
+      document.addEventListener('click', getAudioContext, { once: true });
+      document.addEventListener('touchstart', getAudioContext, { once: true });
+
+      window.playGlobalChime = function() {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+
+          const now = ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 987.77];
+
+          notes.forEach((freq, idx) => {
+            const startTime = now + idx * 0.085;
+            const duration = 0.55;
+
+            const oscMain = ctx.createOscillator();
+            const oscHarmonic = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            oscMain.type = 'sine';
+            oscMain.frequency.setValueAtTime(freq, startTime);
+
+            oscHarmonic.type = 'triangle';
+            oscHarmonic.frequency.setValueAtTime(freq * 2, startTime);
+
+            const harmonicGain = ctx.createGain();
+            harmonicGain.gain.setValueAtTime(0.18, startTime);
+
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.42, startTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+            oscMain.connect(gain);
+            oscHarmonic.connect(harmonicGain);
+            harmonicGain.connect(gain);
+            gain.connect(ctx.destination);
+
+            oscMain.start(startTime);
+            oscHarmonic.start(startTime);
+            oscMain.stop(startTime + duration);
+            oscHarmonic.stop(startTime + duration);
+          });
+        } catch (e) {}
+      };
+
+      window.toggleSystemNotifications = function() {
+        const dropdown = document.getElementById('systemNotifDropdown');
+        if (!dropdown) return;
+        dropdown.classList.toggle('hidden');
+
+        const badge = document.getElementById('systemNotifBadge');
+        if (badge && !badge.classList.contains('hidden')) {
+          fetch(NS_CONFIG.markNotificationsReadUrl, {
+            method: "POST",
+            headers: {
+              "X-CSRFToken": NS_CONFIG.csrfToken,
+              "X-Requested-With": "XMLHttpRequest"
+            }
+          }).then(() => {
+            badge.classList.add('hidden');
+            badge.textContent = '0';
+            previousNotifUnread = 0;
+          }).catch(() => {});
+        }
+      };
+
+      window.showGlobalToast = function(titleText, bodyText, linkUrl) {
+        const toast = document.getElementById('globalToast');
+        if (!toast) return;
+        const titleEl = document.getElementById('globalToastTitle');
+        const bodyEl = document.getElementById('globalToastBody');
+        const linkEl = document.getElementById('globalToastLink');
+
+        if (titleEl) titleEl.textContent = titleText || 'New Message Received';
+        if (bodyEl) bodyEl.textContent = bodyText || 'You have unread messages in your inbox.';
+        if (linkEl) linkEl.href = linkUrl || NS_CONFIG.inboxUrl;
+
+        toast.classList.remove('-translate-y-28', 'opacity-0', 'pointer-events-none');
+        toast.classList.add('translate-y-0', 'opacity-100');
+
+        setTimeout(() => {
+          toast.classList.remove('translate-y-0', 'opacity-100');
+          toast.classList.add('-translate-y-28', 'opacity-0', 'pointer-events-none');
+        }, 5500);
+      };
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str || '';
+        return div.innerHTML;
       }
-      return globalAudioCtx;
-    }
-    document.addEventListener('click', getAudioContext, { once: true });
-    document.addEventListener('touchstart', getAudioContext, { once: true });
 
-    function playGlobalChime() {
-      try {
-        const ctx = getAudioContext();
-        if (!ctx) return;
+      let previousUnread = NS_CONFIG.initialUnreadMessages;
+      let previousNotifUnread = NS_CONFIG.initialUnreadNotifs;
 
-        const now = ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 987.77];
+      async function pollGlobalUnread() {
+        try {
+          const res = await fetch(NS_CONFIG.unreadCountApiUrl);
+          if (!res.ok) return;
+          const data = await res.json();
 
-        notes.forEach((freq, idx) => {
-          const startTime = now + idx * 0.085;
-          const duration = 0.55;
-
-          const oscMain = ctx.createOscillator();
-          const oscHarmonic = ctx.createOscillator();
-          const gain = ctx.createGain();
-
-          oscMain.type = 'sine';
-          oscMain.frequency.setValueAtTime(freq, startTime);
-
-          oscHarmonic.type = 'triangle';
-          oscHarmonic.frequency.setValueAtTime(freq * 2, startTime);
-
-          const harmonicGain = ctx.createGain();
-          harmonicGain.gain.setValueAtTime(0.18, startTime);
-
-          gain.gain.setValueAtTime(0.001, startTime);
-          gain.gain.exponentialRampToValueAtTime(0.42, startTime + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-          oscMain.connect(gain);
-          oscHarmonic.connect(harmonicGain);
-          harmonicGain.connect(gain);
-          gain.connect(ctx.destination);
-
-          oscMain.start(startTime);
-          oscHarmonic.start(startTime);
-          oscMain.stop(startTime + duration);
-          oscHarmonic.stop(startTime + duration);
-        });
-      } catch (e) {}
-    }
-
-    function toggleSystemNotifications() {
-      const dropdown = document.getElementById('systemNotifDropdown');
-      if (!dropdown) return;
-      dropdown.classList.toggle('hidden');
-
-      const badge = document.getElementById('systemNotifBadge');
-      if (badge && !badge.classList.contains('hidden')) {
-        fetch("{% url 'marketplace:mark_notifications_read' %}", {
-          method: "POST",
-          headers: {
-            "X-CSRFToken": "{{ csrf_token }}",
-            "X-Requested-With": "XMLHttpRequest"
+          const count = data.unread_count || 0;
+          if (count > previousUnread) {
+            window.playGlobalChime();
+            window.showGlobalToast('New Message Received', 'You have unread messages in your inbox.', NS_CONFIG.inboxUrl);
           }
-        }).then(() => {
-          badge.classList.add('hidden');
-          badge.textContent = '0';
-          previousNotifUnread = 0;
-        }).catch(() => {});
-      }
-    }
+          previousUnread = count;
 
-    function showGlobalToast(titleText, bodyText, linkUrl) {
-      const toast = document.getElementById('globalToast');
-      if (!toast) return;
-      const titleEl = document.getElementById('globalToastTitle');
-      const bodyEl = document.getElementById('globalToastBody');
-      const linkEl = document.getElementById('globalToastLink');
+          const desktopBadge = document.getElementById('desktopUnreadBadge');
+          if (desktopBadge) {
+            desktopBadge.textContent = count;
+            desktopBadge.classList.toggle('hidden', count === 0);
+          }
 
-      if (titleEl) titleEl.textContent = titleText || 'New Message Received';
-      if (bodyEl) bodyEl.textContent = bodyText || 'You have unread messages in your inbox.';
-      if (linkEl) linkEl.href = linkUrl || "{% url 'marketplace:inbox' %}";
+          const mobileBadge = document.getElementById('mobileUnreadBadge');
+          if (mobileBadge) {
+            mobileBadge.textContent = count;
+            mobileBadge.classList.toggle('hidden', count === 0);
+          }
 
-      toast.classList.remove('-translate-y-28', 'opacity-0', 'pointer-events-none');
-      toast.classList.add('translate-y-0', 'opacity-100');
+          const notifCount = data.notif_unread_count || 0;
+          const notifBadge = document.getElementById('systemNotifBadge');
+          if (notifBadge) {
+            notifBadge.textContent = notifCount;
+            notifBadge.classList.toggle('hidden', notifCount === 0);
+          }
 
-      setTimeout(() => {
-        toast.classList.remove('translate-y-0', 'opacity-100');
-        toast.classList.add('-translate-y-28', 'opacity-0', 'pointer-events-none');
-      }, 5500);
-    }
+          if (notifCount > previousNotifUnread && data.notifications && data.notifications.length > 0) {
+            const newest = data.notifications[0];
+            window.playGlobalChime();
+            window.showGlobalToast('📢 ' + newest.title, newest.message, newest.link || '#');
+          }
+          previousNotifUnread = notifCount;
 
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str || '';
-      return div.innerHTML;
-    }
-
-    let previousUnread = {{ unread_messages_count|default:0 }};
-    let previousNotifUnread = {{ unread_notif_count|default:0 }};
-
-    async function pollGlobalUnread() {
-      try {
-        const res = await fetch("{% url 'marketplace:unread_count_api' %}");
-        if (!res.ok) return;
-        const data = await res.json();
-
-        const count = data.unread_count || 0;
-        if (count > previousUnread) {
-          playGlobalChime();
-          showGlobalToast('New Message Received', 'You have unread messages in your inbox.', "{% url 'marketplace:inbox' %}");
-        }
-        previousUnread = count;
-
-        const desktopBadge = document.getElementById('desktopUnreadBadge');
-        if (desktopBadge) {
-          desktopBadge.textContent = count;
-          desktopBadge.classList.toggle('hidden', count === 0);
-        }
-
-        const mobileBadge = document.getElementById('mobileUnreadBadge');
-        if (mobileBadge) {
-          mobileBadge.textContent = count;
-          mobileBadge.classList.toggle('hidden', count === 0);
-        }
-
-        const notifCount = data.notif_unread_count || 0;
-        const notifBadge = document.getElementById('systemNotifBadge');
-        if (notifBadge) {
-          notifBadge.textContent = notifCount;
-          notifBadge.classList.toggle('hidden', notifCount === 0);
-        }
-
-        if (notifCount > previousNotifUnread && data.notifications && data.notifications.length > 0) {
-          const newest = data.notifications[0];
-          playGlobalChime();
-          showGlobalToast('📢 ' + newest.title, newest.message, newest.link || '#');
-        }
-        previousNotifUnread = notifCount;
-
-        const notifList = document.getElementById('systemNotifList');
-        if (notifList && Array.isArray(data.notifications) && data.notifications.length > 0) {
-          notifList.innerHTML = data.notifications.map(n => `
-            <div class="p-3.5 transition-colors ${!n.is_read ? 'bg-purple-50/70' : 'hover:bg-slate-50'}">
-              <div class="flex items-start justify-between gap-2">
-                <p class="text-xs font-extrabold text-slate-900 leading-snug">${escapeHtml(n.title)}</p>
-                ${!n.is_read ? '<span class="w-2 h-2 rounded-full bg-purple-600 shrink-0 mt-1"></span>' : ''}
+          const notifList = document.getElementById('systemNotifList');
+          if (notifList && Array.isArray(data.notifications) && data.notifications.length > 0) {
+            notifList.innerHTML = data.notifications.map(n => `
+              <div class="p-3.5 transition-colors ${!n.is_read ? 'bg-purple-50/70' : 'hover:bg-slate-50'}">
+                <div class="flex items-start justify-between gap-2">
+                  <p class="text-xs font-extrabold text-slate-900 leading-snug">${escapeHtml(n.title)}</p>
+                  ${!n.is_read ? '<span class="w-2 h-2 rounded-full bg-purple-600 shrink-0 mt-1"></span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1 leading-relaxed whitespace-pre-line break-words">${escapeHtml(n.message)}</p>
+                ${n.link ? `<a href="${escapeHtml(n.link)}" class="inline-flex items-center gap-1 mt-2 text-[11px] font-extrabold text-purple-700 hover:text-purple-800 hover:underline"><span>View details</span><span>→</span></a>` : ''}
+                <p class="text-[10px] text-slate-400 font-semibold mt-1.5">${escapeHtml(n.time_ago)}</p>
               </div>
-              <p class="text-[11px] text-slate-600 mt-1 leading-relaxed whitespace-pre-line break-words">${escapeHtml(n.message)}</p>
-              ${n.link ? `<a href="${escapeHtml(n.link)}" class="inline-flex items-center gap-1 mt-2 text-[11px] font-extrabold text-purple-700 hover:text-purple-800 hover:underline"><span>View details</span><span>→</span></a>` : ''}
-              <p class="text-[10px] text-slate-400 font-semibold mt-1.5">${escapeHtml(n.time_ago)}</p>
-            </div>
-          `).join('');
-        }
-      } catch(e) {}
-    }
+            `).join('');
+          }
+        } catch(e) {}
+      }
 
-    setInterval(pollGlobalUnread, 3000);
-    {% endif %}
+      setInterval(pollGlobalUnread, 3000);
+    }
   </script>
 </body>
 </html>
