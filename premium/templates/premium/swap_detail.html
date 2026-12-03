@@ -95,7 +95,6 @@
 
     <!-- MAIN DETAIL CARD -->
     <article class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 space-y-4 shadow-2xs">
-      <!-- Photo Gallery -->
       {% if row.photos %}
         <div class="space-y-2">
           <button type="button" onclick="openPhotoViewer(0)"
@@ -127,8 +126,12 @@
         </div>
       {% endif %}
 
-      <!-- HAS / WANTS & TOP-UP -->
       <div class="flex flex-wrap items-center gap-2">
+        {% if row.boost_badge %}
+          <span class="px-3 py-1 rounded-full bg-[#009B2F] text-white text-xs font-extrabold">
+            {{ row.boost_badge }} Active
+          </span>
+        {% endif %}
         <span class="px-3 py-1 rounded-full bg-[#DCFCE7] text-[#008227] text-xs font-extrabold">
           HAS: {{ trade.have_item }}
         </span>
@@ -160,6 +163,129 @@
         <h2 class="text-xs font-extrabold uppercase tracking-wide text-slate-400 mb-1">Details &amp; Condition</h2>
         <p class="text-xs sm:text-sm font-medium text-slate-700 leading-relaxed whitespace-pre-line">{{ trade.details }}</p>
       </div>
+
+      <!-- POSTER-ONLY STUDIO CONTROLS: EDIT, BOOST WITH WALLET, DELETE -->
+      {% if row.is_owner %}
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-3.5 sm:p-4 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="text-xs sm:text-sm font-extrabold text-[#0F172A]">Manage Your Swap Post</h2>
+              {% if wallet_balance is not None %}
+                <p class="text-[11px] font-semibold text-slate-500">
+                  Account Wallet Balance: <strong class="text-[#009B2F]">₦{{ wallet_balance|floatformat:0|intcomma }}</strong>
+                </p>
+              {% endif %}
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="document.getElementById('ownerEditBox').classList.toggle('hidden')"
+                class="px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#009B2F] text-xs font-extrabold text-[#0F172A] transition">
+                Edit Swap
+              </button>
+              {% if trade.status == "OPEN" %}
+                <button type="button" onclick="document.getElementById('ownerBoostBox').classList.toggle('hidden')"
+                  class="px-3 py-1.5 rounded-full green-btn text-white text-xs font-extrabold transition">
+                  Boost to Top
+                </button>
+              {% endif %}
+              <form method="post" action="{% url 'swap:delete_deal' trade.id %}"
+                onsubmit="return confirm('Delete this swap post permanently?');">
+                {% csrf_token %}
+                <button type="submit"
+                  class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-extrabold transition">
+                  Delete
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- BOOST WITH ACCOUNT WALLET BALANCE -->
+          {% if trade.status == "OPEN" %}
+            <div id="ownerBoostBox" class="hidden pt-3 border-t border-slate-200 space-y-2.5">
+              <p class="text-xs font-extrabold text-[#0F172A]">Push Swap to Top Using Account Balance</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {% for pkg in boost_packages %}
+                  <form method="post" action="{% url 'swap:boost_deal' trade.id %}" class="bg-white rounded-2xl p-3 border border-slate-200 flex flex-col justify-between gap-2.5">
+                    {% csrf_token %}
+                    <input type="hidden" name="next_url" value="{{ row.detail_url }}" />
+                    <input type="hidden" name="boost_tier" value="{{ pkg.key }}" />
+                    <div>
+                      <p class="text-xs font-extrabold text-[#0F172A]">{{ pkg.label }}</p>
+                      <p class="text-sm font-black text-[#009B2F] mt-0.5">₦{{ pkg.price|floatformat:0|intcomma }}</p>
+                    </div>
+                    <button type="submit" class="w-full py-2 rounded-full green-btn text-white text-xs font-extrabold">
+                      Boost Now
+                    </button>
+                  </form>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <!-- EDIT SWAP FORM -->
+          <form id="ownerEditBox" method="post" action="{% url 'swap:edit_deal' trade.id %}" enctype="multipart/form-data"
+            class="hidden pt-3 border-t border-slate-200 space-y-3">
+            {% csrf_token %}
+            <input type="hidden" name="next_url" value="{{ row.detail_url }}" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-[#0F172A] mb-1">Item You Have *</label>
+                <input type="text" name="have_item" required value="{{ trade.have_item }}"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:border-[#009B2F] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#0F172A] mb-1">Item You Want *</label>
+                <input type="text" name="want_item" required value="{{ trade.want_item }}"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:border-[#009B2F] focus:outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-[#0F172A] mb-1">Condition</label>
+                <input type="text" name="condition" value="{{ trade.condition }}"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:border-[#009B2F] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#0F172A] mb-1">Location</label>
+                <input type="text" name="location_text" value="{{ trade.location_text }}"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:border-[#009B2F] focus:outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-[#0F172A] mb-1">Top-Up Terms</label>
+                <select name="topup_direction" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:border-[#009B2F] focus:outline-none">
+                  <option value="NONE" {% if trade.topup_direction == "NONE" %}selected{% endif %}>Even Swap (No Cash)</option>
+                  <option value="WILL_ADD" {% if trade.topup_direction == "WILL_ADD" %}selected{% endif %}>I Will Add Cash Top-Up</option>
+                  <option value="NEED_TOPUP" {% if trade.topup_direction == "NEED_TOPUP" %}selected{% endif %}>Other Party Adds Top-Up</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#0F172A] mb-1">Top-Up Amount (₦)</label>
+                <input type="text" name="topup_amount_ngn" value="{% if trade.topup_amount_ngn %}{{ trade.topup_amount_ngn|floatformat:0 }}{% endif %}"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:border-[#009B2F] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#0F172A] mb-1">Phone / WhatsApp</label>
+                <input type="text" name="contact_phone" value="{{ trade.contact_phone }}"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:border-[#009B2F] focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#0F172A] mb-1">Replace Photos (Up to 5, Auto-Compressed)</label>
+              <input type="file" name="item_images" accept="image/*" multiple
+                class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#DCFCE7] file:text-[#008227]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#0F172A] mb-1">Details *</label>
+              <textarea name="details" rows="3" required
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:border-[#009B2F] focus:outline-none">{{ trade.details }}</textarea>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-full green-btn text-white text-xs font-extrabold">
+              Save Changes
+            </button>
+          </form>
+        </div>
+      {% endif %}
 
       <!-- CONTACT ACTIONS (NON-OWNER) -->
       {% if not row.is_owner and trade.status == "OPEN" %}

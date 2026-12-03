@@ -179,6 +179,13 @@ class TradeInListing(models.Model):
         ("NEED_TOPUP", "Buyer Must Add Cash Top-Up"),
     )
 
+    BOOST_TIER_CHOICES = (
+        ("NONE", "Standard"),
+        ("LIFT_24H", "Top Lift (24h)"),
+        ("SPOTLIGHT_72H", "Spotlight Top (72h)"),
+        ("MEGA_7D", "Mega Top Push (7d)"),
+    )
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(
         User,
@@ -195,12 +202,28 @@ class TradeInListing(models.Model):
     topup_amount_ngn = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     location_text = models.CharField(max_length=120, blank=True)
     status = models.CharField(max_length=15, choices=STATUS_CHOICES, default="OPEN", db_index=True)
+
+    boost_tier = models.CharField(max_length=20, choices=BOOST_TIER_CHOICES, default="NONE", db_index=True)
+    boost_weight = models.PositiveSmallIntegerField(default=0, db_index=True)
+    boost_expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    boost_started_at = models.DateTimeField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["-created_at"]
+        ordering = ["-boost_weight", "-boost_started_at", "-created_at"]
         verbose_name = "Trade-In Listing"
         verbose_name_plural = "Trade-In Listings"
+
+    @property
+    def is_boost_active(self) -> bool:
+        return bool(
+            self.boost_tier != "NONE"
+            and self.boost_weight > 0
+            and self.boost_expires_at
+            and timezone.now() < self.boost_expires_at
+        )
 
     def __str__(self):
         return f"{self.have_item} -> {self.want_item} ({self.owner.username})"

@@ -27,6 +27,10 @@
       border-color: #BBF7D0;
       box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.09);
     }
+    .swap-card-boosted {
+      border-color: #4ADE80;
+      box-shadow: 0 8px 22px -6px rgba(0, 155, 47, 0.16);
+    }
     .cat-box {
       background: #F8FAFC;
       border: 1px solid #E2E8F0;
@@ -46,7 +50,6 @@
 </head>
 <body class="min-h-screen pb-24 antialiased">
 
-  <!-- TOAST -->
   <div id="swapToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[95] hidden bg-[#0F172A] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg">
     Updated
   </div>
@@ -199,22 +202,29 @@
       <div class="grid grid-cols-2 gap-3 sm:gap-4">
         {% for row in enriched_trades %}
           {% with trade=row.obj %}
-          <article class="swap-card rounded-2xl overflow-hidden flex flex-col justify-between">
+          <article class="swap-card {% if row.boost_badge %}swap-card-boosted{% endif %} rounded-2xl overflow-hidden flex flex-col justify-between">
             <a href="{{ row.detail_url }}" class="block flex-1">
               <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
                 {% if row.photos %}
                   <img src="{{ row.photos.0 }}" alt="{{ trade.have_item }}" loading="lazy"
                     class="w-full h-full object-cover" />
-                  {% if row.photo_count > 1 %}
-                    <span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md">
-                      1/{{ row.photo_count }}
-                    </span>
-                  {% endif %}
                 {% else %}
                   <div class="w-full h-full flex flex-col items-center justify-center bg-emerald-50/70 text-[#009B2F]">
                     <i data-lucide="repeat" class="w-7 h-7 stroke-[2.2]"></i>
                     <span class="text-[10px] font-bold mt-1">Swap Deal</span>
                   </div>
+                {% endif %}
+
+                {% if row.boost_badge %}
+                  <span class="absolute top-2 left-2 bg-[#009B2F] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-xs">
+                    {{ row.boost_badge }}
+                  </span>
+                {% endif %}
+
+                {% if row.photo_count > 1 %}
+                  <span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md">
+                    1/{{ row.photo_count }}
+                  </span>
                 {% endif %}
               </div>
 
@@ -237,17 +247,23 @@
               </div>
             </a>
 
-            <div class="px-2.5 sm:px-3 pb-2.5 pt-0 flex items-center justify-between gap-1.5 border-t border-slate-50">
-              <a href="{{ row.detail_url }}" class="text-[10.5px] font-medium text-slate-400 truncate flex-1 pt-1.5">
+            <div class="px-2.5 sm:px-3 pb-2.5 pt-1 flex items-center justify-between gap-1.5 border-t border-slate-50">
+              <a href="{{ row.detail_url }}" class="text-[10.5px] font-medium text-slate-400 truncate flex-1">
                 {{ trade.location_text|default:"Nigeria" }}
               </a>
-              <button type="button"
-                data-swap-save="{{ trade.id }}"
-                onclick="toggleSaveSwap('{{ trade.id }}', this, event)"
-                aria-label="Save swap"
-                class="pt-1.5 text-slate-400 hover:text-[#009B2F] transition shrink-0">
-                <i data-lucide="bookmark" class="w-3.5 h-3.5 stroke-[2.2]"></i>
-              </button>
+              {% if row.is_owner %}
+                <a href="{{ row.detail_url }}" class="text-[10.5px] font-extrabold text-[#009B2F] hover:underline shrink-0">
+                  Manage
+                </a>
+              {% else %}
+                <button type="button"
+                  data-swap-save="{{ trade.id }}"
+                  onclick="toggleSaveSwap('{{ trade.id }}', this, event)"
+                  aria-label="Save swap"
+                  class="text-slate-400 hover:text-[#009B2F] transition shrink-0">
+                  <i data-lucide="bookmark" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+                </button>
+              {% endif %}
             </div>
           </article>
           {% endwith %}
@@ -274,7 +290,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base sm:text-lg font-extrabold text-[#0F172A]">Post a Free Swap Deal</h2>
-          <p class="text-xs text-slate-500">Upload up to 5 clear photos of your item.</p>
+          <p class="text-xs text-slate-500">Photos are auto-compressed into fast WebP for instant loading.</p>
         </div>
         <button type="button" onclick="closePostSwapModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-black text-sm">✕</button>
       </div>
