@@ -200,38 +200,47 @@
       box-shadow: 0 0 0 4px rgba(255,255,255,.24), 0 5px 16px rgba(28,20,76,.12);
     }
 
+    /* Compact, tight Jiji-style mobile category grid */
     section[aria-label="Mobile Categories"] {
       background: #fff !important;
       border-bottom: 1px solid var(--ns-line) !important;
-      box-shadow: 0 7px 22px rgba(24,32,56,.035) !important;
-      padding-top: 17px !important;
-      padding-bottom: 17px !important;
+      box-shadow: 0 4px 16px rgba(24,32,56,.03) !important;
+      padding: 12px 10px !important;
+    }
+    section[aria-label="Mobile Categories"] > div:first-child {
+      margin-bottom: 8px !important;
+      padding-left: 4px !important;
+      padding-right: 4px !important;
     }
     section[aria-label="Mobile Categories"] > div:first-child h2 {
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: .08em;
+      letter-spacing: .06em;
       color: var(--ns-muted);
     }
-    section[aria-label="Mobile Categories"] .grid > a {
-      border-radius: 16px;
-      padding: 6px 4px !important;
-      transition: transform .18s ease, background .18s ease;
+    section[aria-label="Mobile Categories"] .grid {
+      gap: 4px 2px !important;
     }
-    section[aria-label="Mobile Categories"] .grid > a:active { transform: scale(.96); }
+    section[aria-label="Mobile Categories"] .grid > a {
+      border-radius: 12px;
+      padding: 3px 2px !important;
+      transition: transform .16s ease, background .16s ease;
+    }
+    section[aria-label="Mobile Categories"] .grid > a:active { transform: scale(.95); }
     section[aria-label="Mobile Categories"] .grid > a > div:first-child {
-      width: 54px;
-      height: 54px;
-      border-radius: 17px !important;
-      border: 1px solid #eceef5 !important;
-      box-shadow: 0 4px 12px rgba(24,32,56,.05);
+      width: 52px;
+      height: 52px;
+      border-radius: 15px !important;
+      border: 1px solid #eef0f6 !important;
+      box-shadow: 0 2px 8px rgba(24,32,56,.04);
+      padding: 4px !important;
     }
     section[aria-label="Mobile Categories"] .grid > a span {
-      margin-top: 6px !important;
-      font-size: 10.5px !important;
+      margin-top: 4px !important;
+      font-size: 10px !important;
       font-weight: 700 !important;
       color: #263148 !important;
-      line-height: 1.25 !important;
+      line-height: 1.18 !important;
     }
 
     aside[aria-label="Market Categories"] {
@@ -996,35 +1005,35 @@
   </section>
   {% endif %}
 
-  <!-- MOBILE ONLY: CATEGORY GRID -->
-  <section aria-label="Mobile Categories" class="block lg:hidden bg-white border-b border-slate-200 py-4 px-2.5 sm:px-4 shadow-2xs">
-    <div class="flex items-center justify-between mb-3 px-1.5">
+  <!-- MOBILE ONLY: COMPACT JIJI-STYLE CATEGORY GRID -->
+  <section aria-label="Mobile Categories" class="block lg:hidden bg-white border-b border-slate-200 py-3 px-2.5 shadow-2xs">
+    <div class="flex items-center justify-between mb-2 px-1">
       <h2 class="text-xs font-black text-slate-900 uppercase tracking-wider">All Categories</h2>
       {% if selected_category %}
         <a href="{% url 'marketplace:home' %}" class="text-[11px] font-bold text-purple-600 hover:underline">View All</a>
       {% endif %}
     </div>
 
-    <div class="grid grid-cols-4 gap-2 sm:gap-3">
-      <a href="{% url 'marketplace:home' %}" class="flex flex-col items-center text-center p-1.5 rounded-xl transition-all duration-150 active:scale-95 group">
-        <div class="w-13 h-13 rounded-2xl flex items-center justify-center p-2 transition-all {% if not selected_category %}bg-purple-700 text-white shadow-md{% else %}bg-purple-50 border border-purple-100{% endif %}">
+    <div class="grid grid-cols-4 gap-x-1 gap-y-1.5">
+      <a href="{% url 'marketplace:home' %}" class="flex flex-col items-center text-center py-1 px-0.5 rounded-xl transition-all duration-150 active:scale-95 group">
+        <div class="w-13 h-13 rounded-2xl flex items-center justify-center p-1.5 transition-all {% if not selected_category %}bg-purple-700 text-white shadow-md{% else %}bg-purple-50 border border-purple-100{% endif %}">
           <svg class="w-9 h-9" viewBox="0 0 64 64" aria-hidden="true"><use href="#cat-feed-v2"></use></svg>
         </div>
-        <span class="mt-1.5 text-[11px] font-bold {% if not selected_category %}text-purple-700{% else %}text-slate-700{% endif %} line-clamp-1 w-full leading-tight">
+        <span class="mt-1 text-[10px] font-bold {% if not selected_category %}text-purple-700{% else %}text-slate-700{% endif %} line-clamp-1 w-full leading-tight">
           All Feed
         </span>
       </a>
 
       {% for cat in categories %}
-      <a href="?category={{ cat.slug }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_state %}&state={{ selected_state }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if selected_sort and selected_sort != 'recommended' %}&sort={{ selected_sort }}{% endif %}" class="flex flex-col items-center text-center p-1.5 rounded-xl transition-all duration-150 active:scale-95 group">
-        <div class="w-13 h-13 rounded-2xl flex items-center justify-center p-1.5 overflow-hidden transition-all {% if selected_category == cat.slug %}bg-purple-100 shadow-md ring-2 ring-purple-600/40{% else %}bg-purple-50/70 border border-purple-100/80 group-hover:bg-purple-100{% endif %}">
+      <a href="?category={{ cat.slug }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_state %}&state={{ selected_state }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if selected_sort and selected_sort != 'recommended' %}&sort={{ selected_sort }}{% endif %}" class="flex flex-col items-center text-center py-1 px-0.5 rounded-xl transition-all duration-150 active:scale-95 group">
+        <div class="w-13 h-13 rounded-2xl flex items-center justify-center p-1 overflow-hidden transition-all {% if selected_category == cat.slug %}bg-purple-100 shadow-md ring-2 ring-purple-600/40{% else %}bg-purple-50/70 border border-purple-100/80 group-hover:bg-purple-100{% endif %}">
           {% if cat.icon %}
             <img src="{{ cat.icon.url }}" alt="{{ cat.name }}" loading="lazy" class="w-full h-full object-contain">
           {% else %}
             <svg class="w-9 h-9 ns-cat-svg" data-slug="{{ cat.slug|lower }}" data-name="{{ cat.name|lower }}" viewBox="0 0 64 64" aria-hidden="true"><use href="#cat-default-v2"></use></svg>
           {% endif %}
         </div>
-        <span class="mt-1.5 text-[10.5px] font-bold {% if selected_category == cat.slug %}text-purple-700{% else %}text-slate-700 group-hover:text-purple-700{% endif %} line-clamp-2 w-full leading-tight">
+        <span class="mt-1 text-[10px] font-bold {% if selected_category == cat.slug %}text-purple-700{% else %}text-slate-700 group-hover:text-purple-700{% endif %} line-clamp-2 w-full leading-tight">
           {{ cat.name }}
         </span>
       </a>
