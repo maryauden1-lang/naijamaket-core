@@ -1,0 +1,393 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#009B2F" />
+  <title>{{ trade.have_item }} → {{ trade.want_item }} — {{ site_settings.site_name|default:"NaijaSale" }} Swap</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F7F9FC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .green-btn {
+      background: linear-gradient(180deg, #16C647 0%, #009B2F 100%);
+      box-shadow: 0 6px 16px -4px rgba(0, 155, 47, 0.42);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-24 antialiased">
+
+  <div id="swapToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[95] hidden bg-[#0F172A] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg">
+    Updated
+  </div>
+
+  <!-- FULL-SCREEN PHOTO VIEWER WITH BACK BUTTON -->
+  <div id="photoViewerModal" onclick="if(event.target.id==='photoViewerModal') closePhotoViewer();"
+       class="fixed inset-0 z-[85] hidden bg-slate-950/95 flex flex-col justify-between p-4">
+    <div class="flex items-center justify-between gap-2 text-white max-w-3xl w-full mx-auto">
+      <button type="button" onclick="closePhotoViewer()"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#0F172A] text-xs font-extrabold shadow-md">
+        <i data-lucide="arrow-left" class="w-4 h-4 stroke-[2.5]"></i>
+        <span>Back</span>
+      </button>
+      <span id="photoViewerCounter" class="text-xs font-bold bg-white/15 px-3 py-1.5 rounded-full">1 / 1</span>
+      <button type="button" onclick="closePhotoViewer()" aria-label="Close"
+        class="w-9 h-9 rounded-full bg-white/15 hover:bg-rose-600 text-white flex items-center justify-center font-black text-sm">✕</button>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center gap-2 max-w-3xl w-full mx-auto my-3">
+      <button type="button" onclick="stepPhotoViewer(-1)" aria-label="Previous photo"
+        class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-black text-lg shrink-0">‹</button>
+      <img id="photoViewerImg" src="" alt="{{ trade.have_item }}" class="max-h-[70vh] max-w-full rounded-2xl object-contain" />
+      <button type="button" onclick="stepPhotoViewer(1)" aria-label="Next photo"
+        class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-black text-lg shrink-0">›</button>
+    </div>
+
+    <div id="photoViewerThumbs" class="flex items-center justify-center gap-2 max-w-3xl w-full mx-auto overflow-x-auto pb-1"></div>
+  </div>
+
+  <div class="max-w-2xl mx-auto px-3.5 sm:px-5 pt-3.5 space-y-4">
+
+    <!-- TOP BACK BAR -->
+    <header class="flex items-center justify-between gap-2">
+      <a href="{% url 'swap:community' %}"
+         class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-xs font-extrabold text-[#0F172A] hover:border-[#009B2F] hover:text-[#009B2F] transition shadow-2xs">
+        <i data-lucide="arrow-left" class="w-4 h-4 stroke-[2.4]"></i>
+        <span>Back to Swaps</span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <button type="button"
+          data-swap-save="{{ trade.id }}"
+          onclick="toggleSaveSwap('{{ trade.id }}', this)"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:text-[#009B2F] transition">
+          <i data-lucide="bookmark" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+          <span>Save</span>
+        </button>
+        <button type="button"
+          onclick="shareSwapDeal('{{ trade.have_item|escapejs }}', '{{ trade.want_item|escapejs }}')"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:text-[#009B2F] transition">
+          <i data-lucide="share-2" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+          <span>Share</span>
+        </button>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="space-y-2">
+        {% for message in messages %}
+          <div class="px-3.5 py-2.5 rounded-2xl text-xs font-bold border flex items-center justify-between gap-2 {% if message.tags == 'error' %}bg-rose-50 text-rose-800 border-rose-200{% else %}bg-[#ECFDF3] text-[#007A25] border-[#BBF7D0]{% endif %}">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-700 font-black">✕</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- MAIN DETAIL CARD -->
+    <article class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 space-y-4 shadow-2xs">
+      <!-- Photo Gallery -->
+      {% if row.photos %}
+        <div class="space-y-2">
+          <button type="button" onclick="openPhotoViewer(0)"
+            class="relative block w-full aspect-[4/3] sm:aspect-[16/10] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/70 group">
+            <img src="{{ row.photos.0 }}" alt="{{ trade.have_item }}"
+              class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200" />
+            <span class="absolute bottom-3 left-3 bg-slate-900/75 text-white text-xs font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1.5">
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+              <span>Tap to view ({{ row.photo_count }})</span>
+            </span>
+          </button>
+
+          {% if row.photo_count > 1 %}
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+              {% for p in row.photos %}
+                <button type="button" onclick="openPhotoViewer({{ forloop.counter0 }})"
+                  class="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 shrink-0 hover:border-[#009B2F] transition">
+                  <img src="{{ p }}" alt="Photo {{ forloop.counter }}" loading="lazy" class="w-full h-full object-cover" />
+                </button>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+        <script id="detail-photos-json" type="application/json">[{% for p in row.photos %}"{{ p|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]</script>
+      {% else %}
+        <div class="w-full h-48 rounded-2xl bg-emerald-50 border border-emerald-100 flex flex-col items-center justify-center text-[#009B2F]">
+          <i data-lucide="repeat" class="w-9 h-9 stroke-[2.2]"></i>
+          <span class="text-xs font-bold mt-1.5">No photo uploaded</span>
+        </div>
+      {% endif %}
+
+      <!-- HAS / WANTS & TOP-UP -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-3 py-1 rounded-full bg-[#DCFCE7] text-[#008227] text-xs font-extrabold">
+          HAS: {{ trade.have_item }}
+        </span>
+        <span class="px-3 py-1 rounded-full bg-[#E0F2FE] text-[#0266D6] text-xs font-extrabold">
+          WANTS: {{ trade.want_item }}
+        </span>
+        <span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#009B2F] text-xs font-extrabold">
+          {{ row.topup_label }}
+        </span>
+        {% if trade.status != "OPEN" %}
+          <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold">
+            {{ trade.get_status_display }}
+          </span>
+        {% endif %}
+      </div>
+
+      <div class="space-y-1.5">
+        <h1 class="text-lg sm:text-xl font-extrabold text-[#0F172A] leading-snug">
+          {{ trade.have_item }} for {{ trade.want_item }}
+        </h1>
+        <p class="text-xs font-semibold text-slate-500">
+          Posted by <strong class="text-slate-800">{{ trade.owner.first_name|default:trade.owner.username }}</strong>
+          &bull; {{ trade.condition }}
+          {% if trade.location_text %} &bull; {{ trade.location_text }}{% endif %}
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+        <h2 class="text-xs font-extrabold uppercase tracking-wide text-slate-400 mb-1">Details &amp; Condition</h2>
+        <p class="text-xs sm:text-sm font-medium text-slate-700 leading-relaxed whitespace-pre-line">{{ trade.details }}</p>
+      </div>
+
+      <!-- CONTACT ACTIONS (NON-OWNER) -->
+      {% if not row.is_owner and trade.status == "OPEN" %}
+        <div class="flex items-center gap-2 flex-wrap">
+          {% if user.is_authenticated %}
+            <button type="button" onclick="document.getElementById('detailMsgBox').classList.toggle('hidden')"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#0A66E6] text-[#0A66E6] hover:bg-[#0A66E6] hover:text-white text-xs font-extrabold transition">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span>Message</span>
+            </button>
+          {% else %}
+            <a href="{% url 'marketplace:login' %}"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#0A66E6] text-[#0A66E6] hover:bg-[#0A66E6] hover:text-white text-xs font-extrabold transition">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span>Message</span>
+            </a>
+          {% endif %}
+
+          {% if row.wa_url %}
+            <a href="{{ row.wa_url }}" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#25D366] hover:bg-[#1EB858] text-white text-xs font-extrabold transition">
+              <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+              <span>WhatsApp</span>
+            </a>
+          {% endif %}
+
+          {% if row.poster_phone %}
+            <a href="tel:{{ row.poster_phone }}"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#DCFCE7] hover:bg-[#009B2F] text-[#008227] hover:text-white text-xs font-extrabold transition">
+              <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+              <span>Call</span>
+            </a>
+          {% endif %}
+        </div>
+
+        {% if user.is_authenticated %}
+          <form id="detailMsgBox" method="post" action="{% url 'swap:direct_message' trade.id %}"
+            class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            {% csrf_token %}
+            <input type="hidden" name="next_url" value="{{ row.detail_url }}" />
+            <input type="text" name="message_body" required value="{{ row.default_chat_text }}"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:border-[#0A66E6] focus:outline-none" />
+            <button type="submit" class="px-4 py-2 rounded-full bg-[#0A66E6] text-white text-xs font-extrabold">
+              Send Message
+            </button>
+          </form>
+        {% endif %}
+      {% endif %}
+
+      <!-- SWAP OFFERS SECTION -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#0F172A]">
+            <i data-lucide="repeat" class="w-4 h-4 text-[#009B2F] stroke-[2.4]"></i>
+            <span>Swap Offers ({{ row.offer_count }})</span>
+          </span>
+          {% if not row.is_owner %}
+            <span class="text-[11px] font-semibold text-slate-400">Private to poster</span>
+          {% endif %}
+        </div>
+
+        {% if row.is_owner %}
+          <div class="space-y-2">
+            {% for prop in trade.proposals.all %}
+              <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center justify-between gap-2.5">
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-extrabold text-[#0F172A] truncate">
+                    {{ prop.proposer.first_name|default:prop.proposer.username }}: {{ prop.offered_item }}
+                    {% if prop.cash_difference_ngn > 0 %}
+                      <span class="text-[#009B2F]">(+₦{{ prop.cash_difference_ngn|floatformat:0|intcomma }})</span>
+                    {% endif %}
+                  </p>
+                  <p class="text-[11.5px] text-slate-500 mt-0.5">{{ prop.message }}</p>
+                </div>
+                {% if prop.contact_phone %}
+                  <a href="tel:{{ prop.contact_phone }}"
+                    class="px-3 py-1.5 rounded-full bg-[#DCFCE7] text-[#008227] text-xs font-extrabold shrink-0">
+                    Call
+                  </a>
+                {% endif %}
+              </div>
+            {% empty %}
+              <p class="text-xs text-slate-500">No swap offers yet.</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if user.is_authenticated and not row.is_owner and trade.status == "OPEN" %}
+          <form id="detailProposeForm" method="post" action="{% url 'swap:propose_swap' trade.id %}"
+            class="hidden pt-2 border-t border-slate-200 space-y-2.5">
+            {% csrf_token %}
+            <input type="hidden" name="next_url" value="{{ row.detail_url }}" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" name="offered_item" required placeholder="Your item (e.g. iPhone 14 Pro)"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:border-[#009B2F] focus:outline-none" />
+              <input type="text" name="cash_difference_ngn" placeholder="Cash top-up (₦ optional)"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:border-[#009B2F] focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" name="contact_phone" placeholder="Phone / WhatsApp"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:border-[#009B2F] focus:outline-none" />
+              <input type="text" name="message" required placeholder="Condition &amp; location note..."
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:border-[#009B2F] focus:outline-none" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-full green-btn text-white text-xs font-extrabold">
+              Submit Swap Offer
+            </button>
+          </form>
+        {% endif %}
+      </div>
+
+      <!-- PRIMARY BOTTOM BUTTON -->
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <a href="{% url 'swap:community' %}"
+          class="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+          ← Back
+        </a>
+
+        {% if row.is_owner and trade.status == "OPEN" %}
+          <form method="post" action="{% url 'swap:mark_swapped' trade.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="next_url" value="{{ row.detail_url }}" />
+            <button type="submit" class="px-5 py-2.5 rounded-full green-btn text-white text-xs font-extrabold">
+              Mark as Swapped
+            </button>
+          </form>
+        {% elif user.is_authenticated and not row.is_owner and trade.status == "OPEN" %}
+          <button type="button" onclick="document.getElementById('detailProposeForm').classList.toggle('hidden')"
+            class="px-5 py-2.5 rounded-full green-btn text-white text-xs font-extrabold">
+            Propose Swap
+          </button>
+        {% elif not user.is_authenticated and trade.status == "OPEN" %}
+          <a href="{% url 'marketplace:login' %}" class="px-5 py-2.5 rounded-full green-btn text-white text-xs font-extrabold">
+            Propose Swap
+          </a>
+        {% endif %}
+      </div>
+    </article>
+  </div>
+
+  <script>
+    if (window.lucide) lucide.createIcons();
+
+    function showSwapToast(msg) {
+      const toast = document.getElementById('swapToast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
+    let viewerPhotos = [];
+    let viewerIdx = 0;
+
+    function openPhotoViewer(startIndex) {
+      const el = document.getElementById('detail-photos-json');
+      if (!el) return;
+      try { viewerPhotos = JSON.parse(el.textContent || '[]'); } catch { viewerPhotos = []; }
+      if (!viewerPhotos.length) return;
+      viewerIdx = Math.max(0, Math.min(startIndex || 0, viewerPhotos.length - 1));
+      renderPhotoViewer();
+      document.getElementById('photoViewerModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closePhotoViewer() {
+      document.getElementById('photoViewerModal').classList.add('hidden');
+    }
+
+    function stepPhotoViewer(delta) {
+      if (!viewerPhotos.length) return;
+      viewerIdx = (viewerIdx + delta + viewerPhotos.length) % viewerPhotos.length;
+      renderPhotoViewer();
+    }
+
+    function renderPhotoViewer() {
+      document.getElementById('photoViewerImg').src = viewerPhotos[viewerIdx];
+      document.getElementById('photoViewerCounter').textContent = `${viewerIdx + 1} / ${viewerPhotos.length}`;
+      const thumbs = document.getElementById('photoViewerThumbs');
+      thumbs.innerHTML = viewerPhotos.map((src, i) => `
+        <button type="button" onclick="viewerIdx=${i};renderPhotoViewer();"
+          class="w-12 h-12 rounded-xl overflow-hidden border-2 shrink-0 ${i === viewerIdx ? 'border-[#16C647]' : 'border-white/25 opacity-60'}">
+          <img src="${src}" class="w-full h-full object-cover" />
+        </button>
+      `).join('');
+    }
+
+    function shareSwapDeal(haveItem, wantItem) {
+      const url = window.location.href;
+      const text = `Swap on NaijaSale: HAS ${haveItem} -> WANTS ${wantItem}`;
+      if (navigator.share) {
+        navigator.share({ title: 'NaijaSale Swap', text, url }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(`${text} - ${url}`).then(() => showSwapToast('Link copied!'));
+      } else {
+        showSwapToast('Copy link from address bar');
+      }
+    }
+
+    const SAVE_KEY = 'naijasale_saved_swaps_v1';
+    function getSavedSwaps() {
+      try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); } catch { return []; }
+    }
+    function applySavedState() {
+      const saved = getSavedSwaps();
+      document.querySelectorAll('[data-swap-save]').forEach(btn => {
+        const id = btn.getAttribute('data-swap-save');
+        const isSaved = saved.includes(id);
+        const span = btn.querySelector('span');
+        const svg = btn.querySelector('svg');
+        btn.classList.toggle('text-[#009B2F]', isSaved);
+        if (span) span.textContent = isSaved ? 'Saved' : 'Save';
+        if (svg) svg.setAttribute('fill', isSaved ? '#009B2F' : 'none');
+      });
+    }
+    function toggleSaveSwap(id, btn) {
+      let saved = getSavedSwaps();
+      if (saved.includes(id)) {
+        saved = saved.filter(item => item !== id);
+        showSwapToast('Removed from saved');
+      } else {
+        saved.push(id);
+        showSwapToast('Saved swap');
+      }
+      localStorage.setItem(SAVE_KEY, JSON.stringify(saved));
+      applySavedState();
+    }
+    applySavedState();
+  </script>
+</body>
+</html>

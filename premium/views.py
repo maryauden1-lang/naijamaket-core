@@ -517,11 +517,90 @@ def _create_marketplace_message_safe(sender_user, recipient_user, text_body: str
     Message.objects.create(**kwargs)
 
 
+def _build_enriched_trade_row(request, trade):
+    page_url = request.build_absolute_uri(reverse("swap:community"))
+    detail_url = request.build_absolute_uri(reverse("swap:detail", kwargs={"trade_id": trade.id}))
+
+    photos = []
+    if trade.item_image and trade.item_image.name:
+        photos.append(request.build_absolute_uri(trade.item_image.url))
+    for gp in trade.gallery_photos.all()[:5]:
+        if gp.image and gp.image.name:
+            abs_url = request.build_absolute_uri(gp.image.url)
+            if abs_url not in photos:
+                photos.append(abs_url)
+    photos = photos[:5]
+
+    poster_phone = (trade.contact_phone or "").strip()
+    profile = getattr(trade.owner, "seller_profile", None)
+    if not poster_phone and profile is not None:
+        poster_phone = (
+            getattr(profile, "whatsapp_number", "")
+            or getattr(profile, "phone_number", "")
+            or ""
+        ).strip()
+
+    wa_digits = _clean_ng_whatsapp_digits(poster_phone)
+    msg_lines = [
+        f"Hello {trade.owner.first_name or trade.owner.username}, I saw your swap post on NaijaSale:",
+        f"HAS: {trade.have_item} | WANTS: {trade.want_item}",
+        f"Swap Details: {detail_url}",
+        f"Swap Page: {page_url}",
+    ]
+    if photos:
+        msg_lines.append(f"Item Photo: {photos[0]}")
+
+    wa_url = ""
+    if wa_digits:
+        wa_url = f"https://wa.me/{wa_digits}?" + urlencode({"text": "\n".join(msg_lines)})
+
+    if trade.topup_direction == "WILL_ADD":
+        topup_label = (
+            f"+ ₦{trade.topup_amount_ngn:,.0f} top-up"
+            if trade.topup_amount_ngn is not None
+            else "+ Cash top-up"
+        )
+    elif trade.topup_direction == "NEED_TOPUP":
+        topup_label = (
+            f"Wants +₦{trade.topup_amount_ngn:,.0f}"
+            if trade.topup_amount_ngn is not None
+            else "Top-up negotiable"
+        )
+    else:
+        topup_label = "Even swap"
+
+    return {
+        "obj": trade,
+        "photos": photos,
+        "photo_count": len(photos),
+        "is_owner": request.user.is_authenticated and trade.owner_id == request.user.id,
+        "offer_count": trade.proposals.count(),
+        "poster_phone": poster_phone,
+        "wa_url": wa_url,
+        "topup_label": topup_label,
+        "detail_url": reverse("swap:detail", kwargs={"trade_id": trade.id}),
+        "default_chat_text": (
+            f"Hi {trade.owner.first_name or trade.owner.username}, I'm interested in swapping for your "
+            f"{trade.have_item} (wanting {trade.want_item}) on NaijaSale Swap Community."
+        ),
+    }
+
+
+def _safe_swap_redirect(request, fallback_trade_id=None):
+    next_path = (request.POST.get("next_url") or "").strip()
+    if next_path.startswith("/") and not next_path.startswith("//"):
+        return redirect(next_path)
+    if fallback_trade_id:
+        return redirect("swap:detail", trade_id=fallback_trade_id)
+    return redirect("swap:community")
+
+
 def swap_community_view(request):
     """Public free Swap & Trade-In Community feed with category icon filters."""
     site_settings = SiteSetting.objects.first()
     q = request.GET.get("q", "").strip().lower()
     filter_tag = request.GET.get("filter", "all").strip().lower()
+    sort_tag = request.GET.get("sort", "default").strip().lower()
 
     qs = (
         TradeInListing.objects.select_related("owner")
@@ -550,6 +629,9 @@ def swap_community_view(request):
             )
         qs = qs.filter(keyword_q)
 
+    if sort_tag == "newest":
+        qs = qs.order_by("-created_at")
+
     raw_trades = list(qs[:40])
     if q:
         raw_trades = [
@@ -562,65 +644,36 @@ def swap_community_view(request):
             or q in (t.owner.first_name or "").lower()
         ]
 
-    page_url = request.build_absolute_uri(reverse("swap:community"))
-    enriched_trades = []
-
-    for trade in raw_trades:
-        photos = []
-        if trade.item_image and trade.item_image.name:
-            photos.append(request.build_absolute_uri(trade.item_image.url))
-        for gp in trade.gallery_photos.all()[:5]:
-            if gp.image and gp.image.name:
-                abs_url = request.build_absolute_uri(gp.image.url)
-                if abs_url not in photos:
-                    photos.append(abs_url)
-        photos = photos[:5]
-
-        poster_phone = (trade.contact_phone or "").strip()
-        profile = getattr(trade.owner, "seller_profile", None)
-        if not poster_phone and profile is not None:
-            poster_phone = (
-                getattr(profile, "whatsapp_number", "")
-                or getattr(profile, "phone_number", "")
-                or ""
-            ).strip()
-
-        wa_digits = _clean_ng_whatsapp_digits(poster_phone)
-        msg_lines = [
-            f"Hello {trade.owner.first_name or trade.owner.username}, I saw your swap post on NaijaSale:",
-            f"HAS: {trade.have_item} | WANTS: {trade.want_item}",
-            f"Swap Page: {page_url}",
-        ]
-        if photos:
-            msg_lines.append(f"Item Photo: {photos[0]}")
-
-        wa_url = ""
-        if wa_digits:
-            wa_url = f"https://wa.me/{wa_digits}?" + urlencode({"text": "\n".join(msg_lines)})
-
-        enriched_trades.append(
-            {
-                "obj": trade,
-                "photos": photos,
-                "photo_count": len(photos),
-                "is_owner": request.user.is_authenticated and trade.owner_id == request.user.id,
-                "offer_count": trade.proposals.count(),
-                "poster_phone": poster_phone,
-                "wa_url": wa_url,
-                "default_chat_text": (
-                    f"Hi {trade.owner.first_name or trade.owner.username}, I'm interested in swapping for your "
-                    f"{trade.have_item} (wanting {trade.want_item}) on NaijaSale Swap Community."
-                ),
-            }
-        )
+    enriched_trades = [_build_enriched_trade_row(request, trade) for trade in raw_trades]
 
     context = {
         "site_settings": site_settings,
         "enriched_trades": enriched_trades,
+        "total_count": len(enriched_trades),
         "search_query": request.GET.get("q", "").strip(),
         "active_filter": filter_tag,
+        "active_sort": sort_tag,
     }
     return render(request, "premium/swap_community.html", context)
+
+
+def swap_detail_view(request, trade_id):
+    """Dedicated lightweight detail page for a single swap listing."""
+    site_settings = SiteSetting.objects.first()
+    trade = get_object_or_404(
+        TradeInListing.objects.select_related("owner").prefetch_related("proposals__proposer", "gallery_photos"),
+        id=trade_id,
+    )
+    row = _build_enriched_trade_row(request, trade)
+    return render(
+        request,
+        "premium/swap_detail.html",
+        {
+            "site_settings": site_settings,
+            "row": row,
+            "trade": trade,
+        },
+    )
 
 
 @login_required
@@ -684,15 +737,15 @@ def send_direct_swap_message_view(request, trade_id):
     trade_obj = get_object_or_404(TradeInListing, id=trade_id, status="OPEN")
     if trade_obj.owner == request.user:
         messages.error(request, "You cannot send a direct swap message to your own post.")
-        return redirect("swap:community")
+        return _safe_swap_redirect(request, trade_id)
 
     body_text = request.POST.get("message_body", "").strip()
     if len(body_text) < 2:
         messages.error(request, "Please write a message before sending.")
-        return redirect("swap:community")
+        return _safe_swap_redirect(request, trade_id)
 
-    page_url = request.build_absolute_uri(reverse("swap:community"))
-    full_msg = f"[Swap: {trade_obj.have_item} -> {trade_obj.want_item}]\n{body_text}\nLink: {page_url}"
+    detail_url = request.build_absolute_uri(reverse("swap:detail", kwargs={"trade_id": trade_obj.id}))
+    full_msg = f"[Swap: {trade_obj.have_item} -> {trade_obj.want_item}]\n{body_text}\nLink: {detail_url}"
 
     try:
         _create_marketplace_message_safe(request.user, trade_obj.owner, full_msg)
@@ -707,7 +760,7 @@ def send_direct_swap_message_view(request, trade_id):
         )
         messages.success(request, f"Your direct message was delivered privately to {trade_obj.owner.first_name or trade_obj.owner.username}!")
 
-    return redirect("swap:community")
+    return _safe_swap_redirect(request, trade_id)
 
 
 @login_required
@@ -717,7 +770,7 @@ def propose_swap_view(request, trade_id):
     trade_obj = get_object_or_404(TradeInListing, id=trade_id, status="OPEN")
     if trade_obj.owner == request.user:
         messages.error(request, "You cannot propose a swap on your own deal.")
-        return redirect("swap:community")
+        return _safe_swap_redirect(request, trade_id)
 
     offered_item = request.POST.get("offered_item", "").strip()
     message_text = request.POST.get("message", "").strip()
@@ -726,7 +779,7 @@ def propose_swap_view(request, trade_id):
 
     if len(offered_item) < 3 or len(message_text) < 3:
         messages.error(request, "Enter your swap item and a quick condition note.")
-        return redirect("swap:community")
+        return _safe_swap_redirect(request, trade_id)
 
     try:
         cash_diff = Decimal(raw_cash or "0")
@@ -742,7 +795,7 @@ def propose_swap_view(request, trade_id):
         contact_phone=contact_phone[:40],
     )
     messages.success(request, f"Swap offer sent to {trade_obj.owner.username}!")
-    return redirect("swap:community")
+    return _safe_swap_redirect(request, trade_id)
 
 
 @login_required
@@ -752,4 +805,4 @@ def mark_swap_completed_view(request, trade_id):
     trade_obj.status = "SWAPPED"
     trade_obj.save(update_fields=["status"])
     messages.success(request, "Marked as Swapped.")
-    return redirect("swap:community")
+    return _safe_swap_redirect(request, trade_id)
