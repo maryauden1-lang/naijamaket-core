@@ -153,191 +153,226 @@
 </head>
 <body class="text-slate-900 antialiased min-h-screen flex flex-col pb-24 sm:pb-0 selection:bg-purple-600 selection:text-white relative">
 
-  <!-- COLORED CATEGORY SVG SPRITE DEFINITIONS -->
-  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
+  <!-- NAIJASALE PREMIUM CATEGORY ICON SYSTEM -->
+  <svg xmlns="http://www.w3.org/2000/svg"
+       aria-hidden="true"
+       focusable="false"
+       style="position:absolute;width:0;height:0;overflow:hidden">
+
     <defs>
-      <linearGradient id="ns-purple" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#9333EA"/>
-        <stop offset="1" stop-color="#5B21B6"/>
+      <linearGradient id="ns-p-v2" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#B36BFF"/>
+        <stop offset="1" stop-color="#6425D9"/>
       </linearGradient>
-      <linearGradient id="ns-blue" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#38BDF8"/>
-        <stop offset="1" stop-color="#2563EB"/>
+      <linearGradient id="ns-b-v2" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#68D5FF"/>
+        <stop offset="1" stop-color="#2463EB"/>
       </linearGradient>
-      <linearGradient id="ns-green" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#4ADE80"/>
-        <stop offset="1" stop-color="#15803D"/>
+      <linearGradient id="ns-g-v2" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#75E6A1"/>
+        <stop offset="1" stop-color="#15965B"/>
       </linearGradient>
-      <linearGradient id="ns-orange" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#FDBA74"/>
-        <stop offset="1" stop-color="#EA580C"/>
+      <linearGradient id="ns-o-v2" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#FFD08A"/>
+        <stop offset="1" stop-color="#ED812E"/>
       </linearGradient>
-      <linearGradient id="ns-pink" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#FDA4AF"/>
-        <stop offset="1" stop-color="#DB2777"/>
+      <linearGradient id="ns-r-v2" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#FF91A9"/>
+        <stop offset="1" stop-color="#DB3976"/>
+      </linearGradient>
+      <linearGradient id="ns-dark-v2" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#64748B"/>
+        <stop offset="1" stop-color="#26364E"/>
       </linearGradient>
     </defs>
 
-    <!-- ALL FEED -->
-    <symbol id="cat-feed" viewBox="0 0 64 64">
-      <rect x="7" y="7" width="22" height="22" rx="6" fill="url(#ns-purple)"/>
-      <rect x="35" y="7" width="22" height="22" rx="6" fill="#A78BFA"/>
-      <rect x="7" y="35" width="22" height="22" rx="6" fill="#C084FC"/>
-      <rect x="35" y="35" width="22" height="22" rx="6" fill="url(#ns-purple)"/>
-      <circle cx="18" cy="18" r="3" fill="white"/>
-      <circle cx="46" cy="18" r="3" fill="white"/>
+    <!-- 01. ALL FEED -->
+    <symbol id="cat-feed-v2" viewBox="0 0 64 64">
+      <rect x="5" y="5" width="25" height="25" rx="8" fill="url(#ns-p-v2)"/>
+      <rect x="34" y="5" width="25" height="25" rx="8" fill="#A78BFA"/>
+      <rect x="5" y="34" width="25" height="25" rx="8" fill="#D8B4FE"/>
+      <rect x="34" y="34" width="25" height="25" rx="8" fill="url(#ns-p-v2)"/>
+      <circle cx="17.5" cy="17.5" r="3.2" fill="white"/>
+      <circle cx="46.5" cy="17.5" r="3.2" fill="white"/>
+      <path d="M14 44h7M17.5 40.5v7" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M42 46l3 3 6-7" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
 
-    <!-- GADGETS -->
-    <symbol id="cat-gadgets" viewBox="0 0 64 64">
-      <path d="M25 7h24l8 8v24L36 56 7 27z" fill="url(#ns-purple)"/>
-      <circle cx="25" cy="22" r="5" fill="white"/>
-      <path d="M33 31l10 10" stroke="white" stroke-width="3" stroke-linecap="round"/>
+    <!-- 02. GADGETS -->
+    <symbol id="cat-gadgets-v2" viewBox="0 0 64 64">
+      <path d="M25 5h25l10 10v25L34 59 5 30z" fill="url(#ns-p-v2)"/>
+      <circle cx="25" cy="23" r="6" fill="#F3E8FF"/>
+      <circle cx="25" cy="23" r="2" fill="#7C3AED"/>
+      <path d="M35 34l12 12" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      <path d="M42 42l4-4" stroke="#D8B4FE" stroke-width="2" stroke-linecap="round"/>
     </symbol>
 
-    <!-- VEHICLES -->
-    <symbol id="cat-vehicles" viewBox="0 0 64 64">
-      <path d="M9 34l6-14q2-5 8-5h19q5 0 8 5l7 14" fill="url(#ns-blue)"/>
-      <path d="M6 34h52v14H6z" rx="5" fill="#2563EB"/>
-      <path d="M19 20h25l6 12H14z" fill="#BAE6FD"/>
-      <circle cx="18" cy="47" r="7" fill="#172554"/>
-      <circle cx="46" cy="47" r="7" fill="#172554"/>
-      <circle cx="18" cy="47" r="3" fill="#CBD5E1"/>
-      <circle cx="46" cy="47" r="3" fill="#CBD5E1"/>
+    <!-- 03. VEHICLES -->
+    <symbol id="cat-vehicles-v2" viewBox="0 0 64 64">
+      <path d="M12 34l6-15q2-5 8-5h14q6 0 9 5l7 15" fill="url(#ns-b-v2)"/>
+      <path d="M17 21h28l5 11H12z" fill="#DDF5FF"/>
+      <path d="M7 33h50v14q0 4-5 4H12q-5 0-5-4z" fill="#2863DC"/>
+      <path d="M13 36h38" stroke="#A5DFFF" stroke-width="2" stroke-linecap="round"/>
+      <rect x="4" y="38" width="5" height="5" rx="2" fill="#FBBF24"/>
+      <rect x="55" y="38" width="5" height="5" rx="2" fill="#FBBF24"/>
+      <circle cx="18" cy="49" r="7" fill="#24344D"/>
+      <circle cx="46" cy="49" r="7" fill="#24344D"/>
+      <circle cx="18" cy="49" r="3" fill="#CBD5E1"/>
+      <circle cx="46" cy="49" r="3" fill="#CBD5E1"/>
     </symbol>
 
-    <!-- PROPERTY -->
-    <symbol id="cat-property" viewBox="0 0 64 64">
-      <path d="M5 29L32 7l27 22" fill="none" stroke="#334155" stroke-width="6" stroke-linejoin="round"/>
-      <path d="M12 27h40v30H12z" fill="#E0F2FE"/>
-      <path d="M27 39h11v18H27z" fill="#B45309"/>
-      <rect x="17" y="33" width="8" height="9" rx="1" fill="#38BDF8"/>
-      <rect x="40" y="33" width="7" height="9" rx="1" fill="#38BDF8"/>
-      <path d="M8 57h48" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
+    <!-- 04. PROPERTY -->
+    <symbol id="cat-property-v2" viewBox="0 0 64 64">
+      <path d="M5 29L32 7l27 22" fill="none" stroke="#35465E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 27h40v30H12z" fill="#DDF1FF"/>
+      <path d="M24 38h16v19H24z" fill="url(#ns-o-v2)"/>
+      <path d="M17 35h8v9h-8zM40 35h8v9h-8z" fill="#60BDF5"/>
+      <path d="M8 57h48" stroke="#24A56A" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="44" cy="14" r="4" fill="#FBBF24"/>
     </symbol>
 
-    <!-- MOBILE PHONES & TABLETS -->
-    <symbol id="cat-mobile" viewBox="0 0 64 64">
-      <rect x="9" y="5" width="23" height="54" rx="5" fill="#64748B"/>
-      <rect x="12" y="10" width="17" height="43" rx="3" fill="url(#ns-purple)"/>
-      <rect x="37" y="12" width="20" height="40" rx="4" fill="#2563EB"/>
-      <rect x="40" y="16" width="14" height="32" rx="2" fill="#BFDBFE"/>
-      <circle cx="20.5" cy="56" r="1.5" fill="white"/>
+    <!-- 05. MOBILE PHONES -->
+    <symbol id="cat-mobile-v2" viewBox="0 0 64 64">
+      <rect x="7" y="5" width="25" height="54" rx="6" fill="#64748B"/>
+      <rect x="11" y="10" width="17" height="42" rx="3" fill="url(#ns-p-v2)"/>
+      <rect x="37" y="11" width="21" height="43" rx="5" fill="#2563EB"/>
+      <rect x="40" y="15" width="15" height="33" rx="2" fill="#DDF2FF"/>
+      <rect x="43" y="19" width="9" height="3" rx="1.5" fill="#60A5FA"/>
+      <circle cx="19.5" cy="55" r="1.5" fill="white"/>
+      <circle cx="47.5" cy="51" r="1.5" fill="#2563EB"/>
     </symbol>
 
-    <!-- ELECTRONICS -->
-    <symbol id="cat-electronics" viewBox="0 0 64 64">
-      <path d="M10 11h44l4 36H7z" fill="url(#ns-blue)"/>
-      <path d="M13 15h38v28H13z" fill="#DBEAFE"/>
-      <path d="M5 49h54l-7 6H12z" fill="#64748B"/>
-      <path d="M17 22q12-9 28 0v14H17z" fill="#2563EB"/>
+    <!-- 06. ELECTRONICS -->
+    <symbol id="cat-electronics-v2" viewBox="0 0 64 64">
+      <path d="M8 11h48l4 37H4z" fill="url(#ns-b-v2)"/>
+      <rect x="13" y="16" width="38" height="27" rx="3" fill="#DCEEFF"/>
+      <rect x="18" y="21" width="28" height="18" rx="2" fill="#3470E8"/>
+      <path d="M2 50h60l-7 7H9z" fill="#52647D"/>
+      <path d="M23 51h18" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="32" cy="47" r="1" fill="#E2E8F0"/>
     </symbol>
 
-    <!-- HOME, FURNITURE & APPLIANCES -->
-    <symbol id="cat-home" viewBox="0 0 64 64">
-      <rect x="10" y="24" width="44" height="25" rx="8" fill="url(#ns-blue)"/>
-      <rect x="13" y="13" width="38" height="20" rx="8" fill="#2563EB"/>
-      <path d="M15 46v11M49 46v11" stroke="#B45309" stroke-width="4" stroke-linecap="round"/>
-      <path d="M10 32H5v17h12M54 32h5v17H47" stroke="#1D4ED8" stroke-width="4" fill="none" stroke-linejoin="round"/>
+    <!-- 07. HOME & FURNITURE -->
+    <symbol id="cat-home-v2" viewBox="0 0 64 64">
+      <rect x="8" y="24" width="48" height="27" rx="8" fill="url(#ns-b-v2)"/>
+      <rect x="12" y="12" width="40" height="24" rx="8" fill="#3568E9"/>
+      <rect x="17" y="17" width="30" height="13" rx="5" fill="#629BFF"/>
+      <path d="M13 45v10M51 45v10" stroke="#A85C31" stroke-width="4" stroke-linecap="round"/>
+      <path d="M8 34H4v15h12M56 34h4v15H48" fill="none" stroke="#2456CC" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M20 38h24" stroke="#A8CEFF" stroke-width="2" stroke-linecap="round"/>
     </symbol>
 
-    <!-- HEALTH & BEAUTY -->
-    <symbol id="cat-beauty" viewBox="0 0 64 64">
-      <rect x="8" y="19" width="24" height="37" rx="5" fill="url(#ns-pink)"/>
-      <rect x="13" y="10" width="14" height="9" rx="2" fill="#F59E0B"/>
-      <rect x="39" y="25" width="17" height="31" rx="4" fill="#BE185D"/>
-      <rect x="43" y="12" width="9" height="14" rx="3" fill="#F43F5E"/>
-      <path d="M17 30h6M44 37h7" stroke="white" stroke-width="2" stroke-linecap="round"/>
+    <!-- 08. HEALTH & BEAUTY -->
+    <symbol id="cat-beauty-v2" viewBox="0 0 64 64">
+      <rect x="7" y="20" width="24" height="38" rx="6" fill="url(#ns-r-v2)"/>
+      <rect x="12" y="10" width="14" height="11" rx="3" fill="#EAA43C"/>
+      <rect x="37" y="25" width="19" height="33" rx="5" fill="#B72B68"/>
+      <rect x="42" y="11" width="9" height="16" rx="3" fill="#F36A83"/>
+      <path d="M14 33h10M43 39h7" stroke="white" stroke-width="2" stroke-linecap="round"/>
+      <path d="M16 44h6M43 49h7" stroke="#FBCFE8" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="45" cy="8" r="3" fill="#FDBA74"/>
     </symbol>
 
-    <!-- FASHION -->
-    <symbol id="cat-fashion" viewBox="0 0 64 64">
-      <path d="M21 7l11 8 11-8 10 12-9 9-4-4 5 32H19l5-32-4 4-9-9z" fill="#F43F5E"/>
-      <path d="M21 7l11 8 11-8" fill="none" stroke="#BE123C" stroke-width="3"/>
+    <!-- 09. FASHION -->
+    <symbol id="cat-fashion-v2" viewBox="0 0 64 64">
+      <path d="M21 7l11 8 11-8 11 12-9 10-5-4 5 31H19l5-31-5 4-9-10z" fill="url(#ns-r-v2)"/>
+      <path d="M21 7l11 8 11-8" fill="none" stroke="#BE2857" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M28 17l4 5 4-5" fill="none" stroke="#FFD6E1" stroke-width="2" stroke-linecap="round"/>
+      <path d="M29 30h6" stroke="#FFCFDC" stroke-width="2" stroke-linecap="round"/>
     </symbol>
 
-    <!-- SPORTS, ARTS & OUTDOORS -->
-    <symbol id="cat-sports" viewBox="0 0 64 64">
-      <path d="M7 30h50v7H7z" fill="#334155"/>
-      <path d="M15 37l-5 16M50 37l6 16" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
-      <path d="M15 29l5-16h27l4 16" fill="none" stroke="#2563EB" stroke-width="5" stroke-linejoin="round"/>
-      <rect x="24" y="8" width="20" height="12" rx="3" fill="url(#ns-blue)"/>
+    <!-- 10. SPORTS, ARTS & OUTDOORS -->
+    <symbol id="cat-sports-v2" viewBox="0 0 64 64">
+      <path d="M6 30h52v7H6z" fill="#35465E"/>
+      <path d="M15 37l-5 17M49 37l6 17" stroke="#35465E" stroke-width="5" stroke-linecap="round"/>
+      <path d="M16 29l5-17h26l5 17" fill="none" stroke="#2863E5" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="23" y="7" width="20" height="13" rx="4" fill="url(#ns-b-v2)"/>
+      <path d="M27 10h12" stroke="#DDF3FF" stroke-width="2" stroke-linecap="round"/>
     </symbol>
 
-    <!-- SEEKING WORK / CVS -->
-    <symbol id="cat-cv" viewBox="0 0 64 64">
-      <rect x="10" y="7" width="42" height="52" rx="5" fill="#F59E0B"/>
-      <rect x="15" y="12" width="32" height="42" rx="3" fill="#FFF7ED"/>
-      <path d="M21 23l3 3 6-7M21 35l3 3 6-7M21 47l3 3 6-7" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M35 23h7M35 35h7M35 47h7" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+    <!-- 11. SEEKING WORK / CVS -->
+    <symbol id="cat-cv-v2" viewBox="0 0 64 64">
+      <rect x="9" y="5" width="46" height="55" rx="7" fill="#E9A52E"/>
+      <rect x="14" y="10" width="36" height="45" rx="3" fill="#FFF9ED"/>
+      <path d="M21 23l4 4 7-8M21 37l4 4 7-8M21 49l4 3 7-7" fill="none" stroke="#3774E8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M37 23h7M37 37h7M37 49h7" stroke="#A5B4C7" stroke-width="3" stroke-linecap="round"/>
+      <path d="M23 15h18" stroke="#F1C76E" stroke-width="2" stroke-linecap="round"/>
     </symbol>
 
-    <!-- SERVICES -->
-    <symbol id="cat-services" viewBox="0 0 64 64">
-      <path d="M12 12l40 40" stroke="#64748B" stroke-width="10" stroke-linecap="round"/>
-      <path d="M12 12l9-4 8 8-4 9-9 3-8-8z" fill="#94A3B8"/>
-      <path d="M52 52l4-9-8-8-9 4-3 9 8 8z" fill="#94A3B8"/>
-      <path d="M50 12L15 51" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+    <!-- 12. SERVICES -->
+    <symbol id="cat-services-v2" viewBox="0 0 64 64">
+      <path d="M13 13l38 38" stroke="#64748B" stroke-width="10" stroke-linecap="round"/>
+      <path d="M13 13l9-5 9 9-5 10-9 2-9-9z" fill="#9CAAC0"/>
+      <path d="M51 51l5-9-9-9-10 5-2 9 9 9z" fill="#9CAAC0"/>
+      <path d="M51 12L14 52" stroke="url(#ns-o-v2)" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="15" cy="14" r="3" fill="#DDE4EF"/>
+      <circle cx="50" cy="50" r="3" fill="#DDE4EF"/>
     </symbol>
 
-    <!-- JOBS -->
-    <symbol id="cat-jobs" viewBox="0 0 64 64">
-      <rect x="7" y="20" width="50" height="35" rx="5" fill="url(#ns-orange)"/>
-      <path d="M22 20v-7h20v7" fill="none" stroke="#B45309" stroke-width="5"/>
-      <path d="M7 29h50" stroke="#9A3412" stroke-width="3"/>
-      <rect x="27" y="31" width="10" height="10" rx="2" fill="#FACC15"/>
+    <!-- 13. JOBS -->
+    <symbol id="cat-jobs-v2" viewBox="0 0 64 64">
+      <rect x="6" y="20" width="52" height="36" rx="6" fill="url(#ns-o-v2)"/>
+      <path d="M21 20v-7h22v7" fill="none" stroke="#AD592A" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M6 30h52" stroke="#9A4A20" stroke-width="3"/>
+      <rect x="26" y="29" width="12" height="11" rx="3" fill="#FDE68A"/>
+      <path d="M11 39h42" stroke="#FFD5A1" stroke-width="2" stroke-linecap="round"/>
     </symbol>
 
-    <!-- BABIES & KIDS -->
-    <symbol id="cat-kids" viewBox="0 0 64 64">
-      <circle cx="32" cy="23" r="17" fill="#FDBA74"/>
-      <circle cx="15" cy="13" r="7" fill="#FB923C"/>
-      <circle cx="49" cy="13" r="7" fill="#FB923C"/>
-      <circle cx="26" cy="21" r="2" fill="#78350F"/>
-      <circle cx="38" cy="21" r="2" fill="#78350F"/>
-      <path d="M27 29q5 5 10 0" fill="none" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
-      <rect x="17" y="43" width="30" height="13" rx="4" fill="#2563EB"/>
-      <circle cx="23" cy="56" r="4" fill="#334155"/>
-      <circle cx="42" cy="56" r="4" fill="#334155"/>
+    <!-- 14. BABIES & KIDS -->
+    <symbol id="cat-kids-v2" viewBox="0 0 64 64">
+      <circle cx="32" cy="26" r="18" fill="#FDBA74"/>
+      <circle cx="14" cy="15" r="8" fill="#FB923C"/>
+      <circle cx="50" cy="15" r="8" fill="#FB923C"/>
+      <circle cx="25" cy="24" r="2.3" fill="#713F12"/>
+      <circle cx="39" cy="24" r="2.3" fill="#713F12"/>
+      <path d="M26 33q6 6 12 0" fill="none" stroke="#A34B2A" stroke-width="2" stroke-linecap="round"/>
+      <rect x="17" y="44" width="30" height="12" rx="5" fill="#3773E8"/>
+      <circle cx="23" cy="57" r="4" fill="#35465E"/>
+      <circle cx="41" cy="57" r="4" fill="#35465E"/>
+      <path d="M24 44v-3h16v3" fill="none" stroke="#60A5FA" stroke-width="2"/>
     </symbol>
 
-    <!-- AGRICULTURE & FOOD -->
-    <symbol id="cat-agriculture" viewBox="0 0 64 64">
-      <path d="M12 26h40l-5 31H17z" fill="url(#ns-orange)"/>
-      <path d="M19 25q-4-17 9-19 4 13-9 19" fill="#22C55E"/>
-      <path d="M32 25q-1-19 14-20 2 15-14 20" fill="#16A34A"/>
-      <circle cx="23" cy="31" r="7" fill="#EF4444"/>
-      <circle cx="40" cy="33" r="7" fill="#F97316"/>
-      <path d="M42 12l7-8 3 21z" fill="#FACC15"/>
+    <!-- 15. AGRICULTURE & FOOD -->
+    <symbol id="cat-agriculture-v2" viewBox="0 0 64 64">
+      <path d="M12 27h40l-5 31H17z" fill="url(#ns-o-v2)"/>
+      <path d="M20 25q-6-18 9-21 5 14-9 21" fill="#35B96B"/>
+      <path d="M32 25q-1-20 16-21 2 16-16 21" fill="#168C53"/>
+      <path d="M34 23q2-10 13-13" fill="none" stroke="#B8F1CB" stroke-width="2"/>
+      <circle cx="23" cy="34" r="8" fill="#EF5350"/>
+      <circle cx="41" cy="37" r="8" fill="#F58A36"/>
+      <path d="M23 26v-3M41 29v-3" stroke="#368C45" stroke-width="2" stroke-linecap="round"/>
     </symbol>
 
-    <!-- COMMERCIAL EQUIPMENT -->
-    <symbol id="cat-equipment" viewBox="0 0 64 64">
-      <path d="M9 23h46v33H9z" fill="#334155"/>
-      <path d="M15 23V9h34v14" fill="none" stroke="#64748B" stroke-width="5"/>
-      <circle cx="47" cy="27" r="11" fill="#0F172A"/>
-      <circle cx="47" cy="27" r="5" fill="#94A3B8"/>
-      <path d="M17 31h20v4H17zM17 39h20v4H17z" fill="#FBBF24"/>
+    <!-- 16. COMMERCIAL EQUIPMENT -->
+    <symbol id="cat-equipment-v2" viewBox="0 0 64 64">
+      <path d="M9 23h46v34H9z" fill="#35465E"/>
+      <path d="M15 23V9h34v14" fill="none" stroke="#78879B" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M16 31h22v5H16zM16 41h22v5H16z" fill="#FBBF24"/>
+      <circle cx="48" cy="28" r="12" fill="#192B42"/>
+      <circle cx="48" cy="28" r="6" fill="#9AABC0"/>
+      <circle cx="48" cy="28" r="2" fill="#E2E8F0"/>
     </symbol>
 
-    <!-- ANIMALS & PETS -->
-    <symbol id="cat-pets" viewBox="0 0 64 64">
-      <path d="M8 17l3-11 12 9M40 15L52 6l3 13" fill="#F59E0B" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
-      <circle cx="27" cy="27" r="18" fill="#FDBA74"/>
-      <circle cx="21" cy="25" r="2" fill="#422006"/>
-      <circle cx="34" cy="25" r="2" fill="#422006"/>
-      <ellipse cx="28" cy="33" rx="5" ry="4" fill="#92400E"/>
-      <path d="M13 55q0-15 15-15t15 15" fill="#F59E0B"/>
-      <path d="M43 18l6-10 9 12v25H43z" fill="#94A3B8"/>
-      <circle cx="50" cy="28" r="2" fill="#334155"/>
+    <!-- 17. ANIMALS & PETS -->
+    <symbol id="cat-pets-v2" viewBox="0 0 64 64">
+      <path d="M10 18l4-12 13 11M39 17L52 6l4 13" fill="#EAA94E" stroke="#B66B29" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="27" cy="29" r="18" fill="#FDBA74"/>
+      <path d="M13 20q4-13 16-9" fill="none" stroke="#FFE0BA" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="21" cy="27" r="2.2" fill="#422006"/>
+      <circle cx="34" cy="27" r="2.2" fill="#422006"/>
+      <ellipse cx="27.5" cy="34" rx="4.5" ry="3.5" fill="#92400E"/>
+      <path d="M13 57q0-16 14-16t14 16" fill="#EFA43E"/>
+      <path d="M43 19l7-10 9 12v26H43z" fill="#A6B4C7"/>
+      <circle cx="51" cy="29" r="2" fill="#35465E"/>
     </symbol>
 
-    <!-- REPAIR & CONSTRUCTION -->
-    <symbol id="cat-construction" viewBox="0 0 64 64">
-      <path d="M9 31a23 23 0 0 1 46 0H9z" fill="#FACC15"/>
-      <path d="M5 32h54v7H5z" rx="3" fill="#EAB308"/>
-      <path d="M19 31V22q0-13 13-13t13 13v9" fill="none" stroke="#CA8A04" stroke-width="5"/>
-      <path d="M22 39v7h20v-7" fill="#FDE68A"/>
+    <!-- 18. REPAIR & CONSTRUCTION -->
+    <symbol id="cat-construction-v2" viewBox="0 0 64 64">
+      <path d="M8 32a24 24 0 0 1 48 0H8z" fill="#F7C948"/>
+      <path d="M5 32h54v8H5z" rx="3" fill="#E4A91D"/>
+      <path d="M19 32V22q0-13 13-13t13 13v10" fill="none" stroke="#B98416" stroke-width="5"/>
+      <path d="M23 40v8h18v-8" fill="#FFE6A0"/>
+      <path d="M27 19h10" stroke="#FFF4C7" stroke-width="3" stroke-linecap="round"/>
     </symbol>
   </svg>
 
@@ -819,7 +854,7 @@
     <div class="grid grid-cols-4 gap-2 sm:gap-3">
       <a href="{% url 'marketplace:home' %}" class="flex flex-col items-center text-center p-1.5 rounded-xl transition-all duration-150 active:scale-95 group">
         <div class="w-13 h-13 rounded-2xl flex items-center justify-center p-2 transition-all {% if not selected_category %}bg-purple-700 text-white shadow-md{% else %}bg-purple-50 border border-purple-100{% endif %}">
-          <svg class="w-9 h-9" viewBox="0 0 64 64"><use href="#cat-feed"></use></svg>
+          <svg class="w-9 h-9" viewBox="0 0 64 64" aria-hidden="true"><use href="#cat-feed-v2"></use></svg>
         </div>
         <span class="mt-1.5 text-[11px] font-bold {% if not selected_category %}text-purple-700{% else %}text-slate-700{% endif %} line-clamp-1 w-full leading-tight">
           All Feed
@@ -829,7 +864,7 @@
       {% for cat in categories %}
       <a href="?category={{ cat.slug }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_state %}&state={{ selected_state }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if selected_sort and selected_sort != 'recommended' %}&sort={{ selected_sort }}{% endif %}" class="flex flex-col items-center text-center p-1.5 rounded-xl transition-all duration-150 active:scale-95 group">
         <div class="w-13 h-13 rounded-2xl flex items-center justify-center p-2 overflow-hidden transition-all {% if selected_category == cat.slug %}bg-purple-100 shadow-md ring-2 ring-purple-600/40{% else %}bg-purple-50/70 border border-purple-100/80 group-hover:bg-purple-100{% endif %}">
-          <svg class="w-9 h-9 ns-cat-svg" data-slug="{{ cat.slug|lower }}" data-name="{{ cat.name|lower }}" viewBox="0 0 64 64"><use href="#cat-feed"></use></svg>
+          <svg class="w-9 h-9 ns-cat-svg" data-slug="{{ cat.slug|lower }}" data-name="{{ cat.name|lower }}" viewBox="0 0 64 64" aria-hidden="true"><use href="#cat-feed-v2"></use></svg>
         </div>
         <span class="mt-1.5 text-[10.5px] font-bold {% if selected_category == cat.slug %}text-purple-700{% else %}text-slate-700 group-hover:text-purple-700{% endif %} line-clamp-2 w-full leading-tight">
           {{ cat.name }}
@@ -856,7 +891,7 @@
             <a href="?category={{ cat.slug }}{% if selected_state %}&state={{ selected_state }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if selected_sort and selected_sort != 'recommended' %}&sort={{ selected_sort }}{% endif %}" class="w-full flex items-center justify-between p-2.5 rounded-2xl hover:bg-purple-50/70 transition-all text-left {% if selected_category == cat.slug %}bg-purple-50 border border-purple-500/30{% endif %}">
               <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-xl bg-purple-50/80 flex items-center justify-center shrink-0 overflow-hidden border border-purple-100 group-hover:border-purple-300 p-1">
-                  <svg class="w-6 h-6 ns-cat-svg" data-slug="{{ cat.slug|lower }}" data-name="{{ cat.name|lower }}" viewBox="0 0 64 64"><use href="#cat-feed"></use></svg>
+                  <svg class="w-6 h-6 ns-cat-svg" data-slug="{{ cat.slug|lower }}" data-name="{{ cat.name|lower }}" viewBox="0 0 64 64" aria-hidden="true"><use href="#cat-feed-v2"></use></svg>
                 </div>
 
                 <div>
@@ -1300,40 +1335,111 @@
       lucide.createIcons();
     }
 
-    // Match each category slug/name to its colored SVG symbol
-    (function applyCategorySvgSymbols() {
-      const matchers = [
-        { id: '#cat-gadgets', keys: ['gadget', 'accessor', 'tech', 'smartwatch', 'airpod', 'headphone', 'earbud'] },
-        { id: '#cat-vehicles', keys: ['vehicle', 'car', 'auto', 'motor', 'truck', 'bus', 'bike', 'motorcycle'] },
-        { id: '#cat-property', keys: ['property', 'properties', 'house', 'land', 'real-estate', 'apartment', 'plot', 'shop'] },
-        { id: '#cat-mobile', keys: ['mobile', 'phone', 'tablet', 'iphone', 'android', 'ipad'] },
-        { id: '#cat-electronics', keys: ['electronic', 'tv', 'television', 'laptop', 'computer', 'camera', 'audio', 'speaker'] },
-        { id: '#cat-home', keys: ['home', 'furniture', 'appliance', 'sofa', 'bed', 'fridge', 'generator', 'kitchen'] },
-        { id: '#cat-beauty', keys: ['health', 'beauty', 'skincare', 'cosmetic', 'perfume', 'hair', 'makeup'] },
-        { id: '#cat-fashion', keys: ['fashion', 'cloth', 'wear', 'shoe', 'sneaker', 'bag', 'watch', 'jewelry'] },
-        { id: '#cat-sports', keys: ['sport', 'art', 'outdoor', 'gym', 'fitness', 'game', 'music', 'instrument'] },
-        { id: '#cat-cv', keys: ['cv', 'resume', 'seeking-work', 'seeking work', 'job-seeker'] },
-        { id: '#cat-services', keys: ['service', 'repair-service', 'cleaning', 'logistics', 'delivery', 'event'] },
-        { id: '#cat-jobs', keys: ['job', 'career', 'vacancy', 'hiring', 'work'] },
-        { id: '#cat-kids', keys: ['babies', 'baby', 'kid', 'child', 'toy', 'maternity'] },
-        { id: '#cat-agriculture', keys: ['agric', 'food', 'farm', 'livestock', 'grocer', 'seed', 'crop'] },
-        { id: '#cat-equipment', keys: ['commercial', 'equipment', 'industrial', 'machinery', 'office'] },
-        { id: '#cat-pets', keys: ['animal', 'pet', 'dog', 'cat', 'bird', 'fish'] },
-        { id: '#cat-construction', keys: ['construction', 'building', 'cement', 'block', 'roof', 'plumb', 'paint'] },
-      ];
+    /* NAIJASALE CATEGORY ICON AUTO-MAPPER */
+    (() => {
+      const categoryIcons = {
+        "gadgets": "cat-gadgets-v2",
+        "vehicles": "cat-vehicles-v2",
+        "vehicle": "cat-vehicles-v2",
+        "cars": "cat-vehicles-v2",
+        "property": "cat-property-v2",
+        "real-estate": "cat-property-v2",
+        "mobile-phones": "cat-mobile-v2",
+        "phones": "cat-mobile-v2",
+        "mobile-phones-tablets": "cat-mobile-v2",
+        "electronics": "cat-electronics-v2",
+        "home-furniture": "cat-home-v2",
+        "home-furniture-appliances": "cat-home-v2",
+        "furniture": "cat-home-v2",
+        "appliances": "cat-home-v2",
+        "health-beauty": "cat-beauty-v2",
+        "health-beauty-products": "cat-beauty-v2",
+        "beauty": "cat-beauty-v2",
+        "fashion": "cat-fashion-v2",
+        "sports-arts-outdoors": "cat-sports-v2",
+        "sports": "cat-sports-v2",
+        "seeking-work-cvs": "cat-cv-v2",
+        "seeking-work": "cat-cv-v2",
+        "cv": "cat-cv-v2",
+        "cvs": "cat-cv-v2",
+        "services": "cat-services-v2",
+        "jobs": "cat-jobs-v2",
+        "babies-kids": "cat-kids-v2",
+        "babies-and-kids": "cat-kids-v2",
+        "kids": "cat-kids-v2",
+        "agriculture-food": "cat-agriculture-v2",
+        "agriculture": "cat-agriculture-v2",
+        "food": "cat-agriculture-v2",
+        "commercial-equipment": "cat-equipment-v2",
+        "commercial-equipment-machinery": "cat-equipment-v2",
+        "equipment": "cat-equipment-v2",
+        "animals-pets": "cat-pets-v2",
+        "pets": "cat-pets-v2",
+        "animals": "cat-pets-v2",
+        "repair-construction": "cat-construction-v2",
+        "repair": "cat-construction-v2",
+        "construction": "cat-construction-v2"
+      };
 
-      document.querySelectorAll('.ns-cat-svg').forEach(svgEl => {
-        const text = `${svgEl.dataset.slug || ''} ${svgEl.dataset.name || ''}`.toLowerCase();
-        const useEl = svgEl.querySelector('use');
-        if (!useEl) return;
+      const nameIcons = {
+        "all feed": "cat-feed-v2",
+        "all categories": "cat-feed-v2",
+        "gadgets": "cat-gadgets-v2",
+        "vehicles": "cat-vehicles-v2",
+        "property": "cat-property-v2",
+        "mobile phones & tablets": "cat-mobile-v2",
+        "mobile phones and tablets": "cat-mobile-v2",
+        "electronics": "cat-electronics-v2",
+        "home, furniture & appliances": "cat-home-v2",
+        "home furniture appliances": "cat-home-v2",
+        "health & beauty": "cat-beauty-v2",
+        "fashion": "cat-fashion-v2",
+        "sports, arts & outdoors": "cat-sports-v2",
+        "seeking work cvs": "cat-cv-v2",
+        "seeking work & cvs": "cat-cv-v2",
+        "services": "cat-services-v2",
+        "jobs": "cat-jobs-v2",
+        "babies & kids": "cat-kids-v2",
+        "agriculture & food": "cat-agriculture-v2",
+        "commercial equipment": "cat-equipment-v2",
+        "animals & pets": "cat-pets-v2",
+        "repair & construction": "cat-construction-v2"
+      };
 
-        for (const m of matchers) {
-          if (m.keys.some(k => text.includes(k))) {
-            useEl.setAttribute('href', m.id);
-            break;
+      function updateCategoryIcons() {
+        document.querySelectorAll(".ns-cat-svg").forEach(svg => {
+          const slug = (svg.dataset.slug || "")
+            .toLowerCase().trim();
+
+          const name = (svg.dataset.name || "")
+            .toLowerCase().trim();
+
+          const icon =
+            categoryIcons[slug] ||
+            nameIcons[name] ||
+            "cat-feed-v2";
+
+          const use = svg.querySelector("use");
+
+          if (use) {
+            use.setAttribute("href", `#${icon}`);
+            use.setAttributeNS(
+              "http://www.w3.org/1999/xlink",
+              "xlink:href",
+              `#${icon}`
+            );
           }
-        }
-      });
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener(
+          "DOMContentLoaded",
+          updateCategoryIcons
+        );
+      } else {
+        updateCategoryIcons();
+      }
     })();
 
     // --- PROMO BANNER LEFT-TO-RIGHT AUTO-SLIDER ---
