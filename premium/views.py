@@ -737,6 +737,14 @@ def swap_detail_view(request, trade_id):
     )
     row = _build_enriched_trade_row(request, trade)
 
+    similar_qs = _rank_swap_queryset(
+        TradeInListing.objects.select_related("owner")
+        .prefetch_related("proposals__proposer", "gallery_photos")
+        .filter(status="OPEN")
+        .exclude(id=trade.id)
+    )[:4]
+    similar_swaps = [_build_enriched_trade_row(request, item) for item in similar_qs]
+
     wallet_balance = None
     if row["is_owner"]:
         wallet, _ = UserWallet.objects.get_or_create(user=request.user)
@@ -749,6 +757,7 @@ def swap_detail_view(request, trade_id):
             "site_settings": site_settings,
             "row": row,
             "trade": trade,
+            "similar_swaps": similar_swaps,
             "wallet_balance": wallet_balance,
             "boost_packages": SWAP_BOOST_PACKAGES,
         },
